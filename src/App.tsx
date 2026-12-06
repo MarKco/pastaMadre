@@ -1,6 +1,7 @@
 import { lazy, Suspense, type ReactNode } from "react";
 import { HashRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Layout } from "./components/Layout";
+import { Aggiornamento } from "./components/Aggiornamento";
 import { Caricamento } from "./components/ui";
 import { AuthProvider, useAuth } from "./lib/auth";
 import Accedi from "./pages/Accedi";
@@ -33,7 +34,7 @@ function Pubblica({ children }: { children: ReactNode }) {
 export default function App() {
   return (
     <AuthProvider>
-      <HashRouter>
+      <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <Suspense fallback={<Caricamento />}>
           <Routes>
             <Route path="/accedi" element={<Pubblica><Accedi /></Pubblica>} />
@@ -49,6 +50,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
+        <Aggiornamento />
       </HashRouter>
     </AuthProvider>
   );

@@ -37,7 +37,8 @@ export default defineConfig({
     react(),
     fogliDiCalcolo(),
     VitePWA({
-      registerType: "autoUpdate",
+      // "prompt": niente ricarica automatica mentre si scrive, si mostra un avviso "Aggiorna"
+      registerType: "prompt",
       includeAssets: ["icona.svg", "apple-touch-icon.png"],
       manifest: {
         name: "Pasta Madre – calcolo dei rinfreschi",
