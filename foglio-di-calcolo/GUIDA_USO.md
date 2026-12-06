@@ -7,6 +7,10 @@ Ti dice anche quanta farina e quanta acqua pesare a ogni rinfresco.
 
 ---
 
+Preferisci usarlo dal telefono, con lo storico e i preferiti? C'è anche il sito: **https://markco.github.io/pastaMadre/**
+
+---
+
 ## Quale file aprire
 
 Ci sono due file con lo stesso contenuto. Usa quello adatto al programma che hai:

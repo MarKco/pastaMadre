@@ -1,93 +1,124 @@
-# Pasta madre: calcolo dei rinfreschi
+# Pasta Madre: calcolo dei rinfreschi
 
-Foglio di calcolo (Excel e ODF) che risponde a una domanda precisa:
-
-> *Quanta pasta madre devo mettere nel 1° rinfresco perché, dopo il 3°, ne abbia abbastanza per tutti gli impasti
+> *Quanta pasta madre devo mettere nel 1° rinfresco perché, dopo l'ultimo, ne abbia abbastanza per tutti gli impasti
 > di oggi più la riserva per domani?*
 
-Fa anche il calcolo inverso: da una quantità di pasta madre di partenza, quanta se ne potrà usare per impastare.
+Pensato per chiunque faccia lievitati con la pasta madre (panettoni, colombe, pane…), la rinfreschi più volte al giorno,
+impasti con il risultato dell'ultimo rinfresco e ne tenga una parte come riserva per ricominciare il giorno dopo.
 
-Pensato per chiunque faccia lievitati con la pasta madre (panettoni, colombe, pane…), la rinfreschi tre volte al giorno,
-impasti con il risultato del terzo rinfresco e ne tenga una parte come riserva per ricominciare il giorno dopo.
+**Sito: https://markco.github.io/pastaMadre/**
+
+Il progetto ha due forme, con le stesse regole di calcolo:
+
+| | Cosa | Dove |
+|---|---|---|
+| **Sito** | Account personale, salvataggio automatico, storico, preferiti, modalità cucina, app installabile, funziona senza rete | `src/` |
+| **Foglio di calcolo** | Excel (`.xlsx`) e LibreOffice/ONLYOFFICE (`.ods`), 3 rinfreschi, nessun account | [`foglio-di-calcolo/`](foglio-di-calcolo/) |
+
+Regole, decisioni e casi di prova: **[SPECIFICHE.md](SPECIFICHE.md)** (fonte di verità per ogni nuova versione).
 
 ---
 
-## In breve
+## Il calcolo in breve
 
-| | |
-|---|---|
-| **Per chi lo usa** | Leggi [GUIDA_USO.md](GUIDA_USO.md) |
-| **Per chi lo modifica o lo rifà come sito o app** | Leggi [SPECIFICHE.md](SPECIFICHE.md) |
-| **File da aprire** | [Pasta_Madre_Rinfreschi.xlsx](Pasta_Madre_Rinfreschi.xlsx) (Excel) oppure [Pasta_Madre_Rinfreschi.ods](Pasta_Madre_Rinfreschi.ods) (ONLYOFFICE, LibreOffice) |
-
-## Cosa calcola
-
-Rinfreschi (proporzioni modificabili nel foglio *Impostazioni*):
-
-| Rinfresco | Pasta madre | Farina | Acqua | Cresce di |
-|---|---|---|---|---|
-| 1° | 100 | 90 | 35% della farina | ×2,215 |
-| 2° | 100 | 90 | 40% della farina | ×2,26 |
-| 3° | 100 | 90 | 40% della farina | ×2,26 |
-
-In tutto la pasta madre si moltiplica per circa **11,31**. A ogni rinfresco si usa tutta la pasta ottenuta dal precedente.
+Di base, per ogni 100 g di pasta madre: 90 g di farina e acqua al 35% della farina (1° rinfresco) o al 40% (2° e 3°).
+La pasta madre cresce di ×2,215, poi ×2,26 e ×2,26: in tutto circa **×11,31**. A ogni rinfresco si usa tutta la pasta
+ottenuta dal precedente.
 
 ```
-obiettivo = ROUNDUP((somma impasti + riserva) × (1 + margine))
-partenza  = ROUNDUP(obiettivo / 11,313334)
+obiettivo = ⌈(somma impasti + riserva) × (1 + margine)⌉
+partenza  = ⌈obiettivo / moltiplicatore totale⌉
 farina e acqua di ogni rinfresco arrotondate per eccesso al grammo
 ```
 
-Esempio: 1.450 g di impasti, 300 g di riserva e margine 3% danno **160 g** di partenza.
-Dopo il 3° rinfresco si hanno 1.816 g.
+Esempio: 1.450 g di impasti, 300 g di riserva e margine del 3% → **160 g** di partenza, 1.816 g dopo il 3° rinfresco.
 
-Formule complete, decisioni e casi di prova sono in [SPECIFICHE.md](SPECIFICHE.md).
+---
 
-## Fogli
+## Il sito
 
-1. **Rinfreschi**: impasti del giorno (fino a 12), riserva, margine, risultato, cosa pesare a ogni rinfresco, come dividere la pasta dopo il 3°
-2. **Quanta ne avrò**: calcolo inverso
-3. **Impostazioni**: farina e acqua di ogni rinfresco
+### Funzioni
+- **Oggi**: impasti del giorno (con i preferiti a portata di tocco), riserva, margine, "pasta madre che ho adesso".
+  Il risultato si aggiorna mentre scrivi e **si salva da solo**.
+- **Riserva concatenata**: la giornata nuova compila "ho adesso" con la riserva dell'ultima giornata salvata.
+- **Modalità cucina**: un rinfresco alla volta, numeri grandi, "Fatto ✓", schermo sempre acceso.
+- **Al contrario**: da una quantità di partenza, quanta pasta madre resta per gli impasti.
+- **Storico**: una scheda per giorno; si può rivedere, rifare uguale oggi o eliminare.
+- **Impostazioni**: da 1 a 5 rinfreschi con farina e acqua per ognuno, valori di partenza, tema chiaro/scuro/automatico,
+  download del foglio di calcolo, eliminazione dell'account con tutti i dati.
+- **App installabile (PWA)** e funzionamento senza rete (cache persistente di Firestore).
+- Accesso con **email e password** o con **Google**. Pagina privacy.
 
-Si compilano solo le caselle gialle; il resto è protetto (senza password).
-
-## Struttura del progetto
+### Tecnologia
+React 18 + TypeScript + Vite · Firebase Authentication + Firestore · vite-plugin-pwa · Vitest ·
+pubblicato su GitHub Pages con GitHub Actions.
 
 ```
-.
-├── Pasta_Madre_Rinfreschi.xlsx   # file per l'utente (Excel)
-├── Pasta_Madre_Rinfreschi.ods    # file per l'utente (ODF)
-├── GUIDA_USO.md                  # guida per chi usa il foglio
-├── SPECIFICHE.md                 # regole, decisioni, casi di prova (fonte di verità)
-├── genera_excel.py               # genera il .xlsx (layout e formule)
-└── xlsx_to_ods.py                # converte il .xlsx in .ods
+src/
+├── lib/calcolo.ts     motore di calcolo (puro, testato)
+├── lib/dati.ts        modello dei dati e accesso a Firestore
+├── lib/hooks.ts       salvataggio automatico, storico, preferiti, tema
+├── lib/auth.tsx       accesso, registrazione, eliminazione account
+├── lib/firebase.ts    inizializzazione (configurazione dalle variabili d'ambiente)
+├── components/        interfaccia comune
+└── pages/             Oggi, Cucina, Contrario, Storico, Preferiti, Impostazioni, Accedi, Privacy, Guida
+tests/                 test del calcolo (casi di SPECIFICHE §4) e delle regole Firestore
+firestore.rules        ogni utente legge e scrive solo i propri dati
 ```
 
-## Rigenerare i file
+### Sviluppo in locale
 
-Servono Python 3 e due librerie:
+Serve Node 22 o più recente.
 
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install openpyxl formulas
-.venv/bin/python genera_excel.py     # → Pasta_Madre_Rinfreschi.xlsx
-.venv/bin/python xlsx_to_ods.py      # → Pasta_Madre_Rinfreschi.ods
+npm install
+npm test                 # test del calcolo
 ```
 
-Ogni modifica va fatta in `genera_excel.py`; poi si rigenera anche il `.ods`.
+**Con gli emulatori** (nessun dato reale, nessuna configurazione; serve Java):
+```bash
+npm run emulatori        # in un terminale: Auth + Firestore su 127.0.0.1, interfaccia su :4000
+npm run dev:emulatori    # in un altro: http://localhost:5173/pastaMadre/
+npm run test:regole      # test delle regole di sicurezza sull'emulatore
+```
 
-## Note tecniche
+**Con il progetto Firebase vero**: copia `.env.example` in `.env.local`, compila i valori
+(`firebase apps:sdkconfig WEB --project <id>`), poi `npm run dev`.
 
-- **Nessun LibreOffice necessario.** `xlsx_to_ods.py` scrive direttamente il formato ODF: traduce le formule in
-  OpenFormula (`of:=ROUNDUP([.C5]*[$Impostazioni.$C$5]/100;0)`), copia stili, celle unite, protezione,
-  convalide e commenti, e inserisce i valori già calcolati con la libreria `formulas`.
-  Attenzione: nelle **condizioni delle convalide** ODF gli argomenti vanno separati con la **virgola**
-  (`cell-content-is-between(0,100000)`), non con `;` come nelle formule. Con `;` ONLYOFFICE legge male
-  la condizione e rifiuta qualsiasi valore.
-- **Il `.xlsx` non contiene valori calcolati** (openpyxl salva solo le formule). È attivo `fullCalcOnLoad`, quindi
-  Excel e ONLYOFFICE ricalcolano tutto all'apertura. Le anteprime rapide (Quick Look, alcune app mobili) possono mostrare caselle vuote.
-- **Verifica:** i calcoli sono controllati con la libreria `formulas` sui casi di prova di [SPECIFICHE.md](SPECIFICHE.md) §4.
-  Il `.ods` è stato riletto con il convertitore di ONLYOFFICE:
-  `/Applications/ONLYOFFICE.app/Contents/Resources/converter/x2t file.ods file.xlsx`.
-- **Per chi porta il calcolo in JavaScript, Swift o simili:** usare `ceil(x - 1e-9)`, perché `160 × 0,9` in virgola
-  mobile vale `144.00000000000003` (vedi SPECIFICHE §3.3).
+### Configurazione e segreti
+
+La configurazione web di Firebase **non è nel repository**:
+- in locale sta in `.env.local` (escluso da git);
+- in produzione sta nei **secret** del repository GitHub (`VITE_FIREBASE_*`, `VITE_CONTACT_EMAIL`, facoltativo
+  `VITE_RECAPTCHA_SITE_KEY`), che il workflow passa alla build.
+
+Nel sito pubblicato la configurazione è comunque visibile, come in ogni sito che usa Firebase: non è un segreto.
+La protezione dei dati sta in:
+- `firestore.rules`;
+- domini autorizzati di Firebase Auth;
+- chiave API limitata ai domini del sito;
+- App Check (se configurato).
+
+### Pubblicazione
+- **Sito**: ogni push su `main` esegue `.github/workflows/pubblica.yml` (test, build, pubblicazione su GitHub Pages).
+- **Regole Firestore**: `firebase deploy --only firestore:rules --project <id>`. L'id del progetto non è nel repository
+  (`.firebaserc` è escluso).
+
+---
+
+## Il foglio di calcolo
+
+Vedi [`foglio-di-calcolo/`](foglio-di-calcolo/): file pronti, [guida all'uso](foglio-di-calcolo/GUIDA_USO.md) e
+generatori Python.
+
+```bash
+cd foglio-di-calcolo
+python3 -m venv .venv && .venv/bin/pip install openpyxl formulas
+.venv/bin/python genera_excel.py && .venv/bin/python xlsx_to_ods.py
+```
+
+Note:
+- `xlsx_to_ods.py` scrive l'ODF direttamente, senza LibreOffice.
+- Nelle condizioni delle convalide ODF gli argomenti vanno separati con la **virgola**
+  (`cell-content-is-between(0,100000)`). Con `;` ONLYOFFICE rifiuta qualsiasi valore.
+- Il sito offre i due file come download: la build li copia da questa cartella.

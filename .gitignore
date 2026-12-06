@@ -4,3 +4,22 @@ __pycache__/
 .DS_Store
 ~$*
 .~lock.*#
+
+# Firebase: configurazione locale e log, mai nel repo
+.env
+.env.*
+!.env.example
+!.env.emulatori
+firebase-debug.log
+*-debug.log
+.firebase/
+.firebaserc
+*service-account*.json
+
+# Sito
+node_modules/
+dist/
+dev-dist/
+*.local
+tsconfig.tsbuildinfo
+*.tsbuildinfo

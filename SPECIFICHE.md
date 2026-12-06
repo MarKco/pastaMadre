@@ -3,7 +3,7 @@
 Documento di riferimento per rifare **lo stesso identico strumento** in un altro formato (sito, app, Google Fogli…).
 Contiene tutte le regole di calcolo, le decisioni prese e i casi di prova con i risultati attesi.
 
-Stato al 2026-12-06: versione 1 (Excel `.xlsx` + LibreOffice/ONLYOFFICE `.ods`).
+Stato al 2026-12-07: foglio di calcolo v1 (Excel `.xlsx` + LibreOffice/ONLYOFFICE `.ods`) e sito v1 (§7).
 
 ---
 
@@ -148,7 +148,7 @@ Capacità di domani con riserva 300 g e margine 3%: **2995 g**.
 
 ---
 
-## 5. Interfaccia (com'è fatta la versione Excel)
+## 5. Interfaccia del foglio di calcolo
 
 Tre fogli, nell'ordine:
 
@@ -175,7 +175,7 @@ Indicazioni per un'eventuale app o sito:
 
 ---
 
-## 6. File del progetto
+## 6. File del foglio di calcolo (cartella `foglio-di-calcolo/`)
 
 | File | Cosa è |
 |---|---|
@@ -183,11 +183,9 @@ Indicazioni per un'eventuale app o sito:
 | `Pasta_Madre_Rinfreschi.ods` | Stesso file in formato ODF (LibreOffice, ONLYOFFICE) |
 | `genera_excel.py` | Genera il `.xlsx` (openpyxl). **Fonte di verità del layout** |
 | `xlsx_to_ods.py` | Converte il `.xlsx` in `.ods` scrivendo direttamente l'ODF (nessun LibreOffice necessario). Traduce le formule in OpenFormula e inserisce i valori pre-calcolati con la libreria `formulas` |
-| `SPECIFICHE.md` | Questo documento |
-| `README.md` | Panoramica del progetto, come rigenerare i file |
 | `GUIDA_USO.md` | Guida passo passo per l'utente finale (linguaggio semplice). Da aggiornare se cambia il layout |
 
-Rigenerare:
+Rigenerare (dalla cartella `foglio-di-calcolo/`):
 ```bash
 python3 -m venv .venv && .venv/bin/pip install openpyxl formulas
 .venv/bin/python genera_excel.py && .venv/bin/python xlsx_to_ods.py
@@ -198,3 +196,61 @@ Verifiche fatte sulla v1:
 - il `.ods` è stato riconvertito in `.xlsx` con il convertitore di ONLYOFFICE (`/Applications/ONLYOFFICE.app/Contents/Resources/converter/x2t`):
   formule, valori, protezione e convalide sono rimasti intatti;
 - il `.xlsx` ha `fullCalcOnLoad` attivo: Excel/ONLYOFFICE ricalcolano tutto all'apertura (openpyxl non salva i valori calcolati).
+
+---
+
+## 7. Il sito (v1, 2026-12-07)
+
+Stesse regole di §3, generalizzate a **1–5 rinfreschi**. Motore in `src/lib/calcolo.ts`, testato con tutti i casi di §4
+(`tests/calcolo.test.ts`). Il testo "dopo il 3° rinfresco" diventa "dopo l'ultimo rinfresco".
+
+### 7.1 Decisioni
+
+| # | Tema | Decisione |
+|---|---|---|
+| 1 | Hosting | GitHub Pages, `https://markco.github.io/pastaMadre/`. Router con `#` (HashRouter), perché Pages non ha riscritture degli URL |
+| 2 | Dati | Firebase, **progetto dedicato** (non condiviso con altri progetti: quota gratuita, utenti e regole separati). Firestore in `eur3` |
+| 3 | Accesso | Email + password (con recupero password) **e** "Accedi con Google" |
+| 4 | Storico | **Una scheda per giorno** (data locale `AAAA-MM-GG`), **salvataggio automatico** mentre si scrive (700 ms dopo l'ultima modifica, subito se si chiude la pagina). Dallo storico: vedere, "Rifai uguale oggi" (sostituisce la giornata di oggi, con conferma), eliminare. Una giornata si crea su Firestore solo alla prima modifica |
+| 5 | Riserva concatenata | Una giornata nuova compila "ho adesso" con la **riserva dell'ultima giornata salvata** e lo segnala ("È la riserva tenuta ieri"). Se l'utente modifica il campo, la segnalazione sparisce |
+| 6 | Impasti preferiti | Nome + grammi; in "Oggi" sono pulsanti che aggiungono l'impasto; si salvano anche con la stella accanto a un impasto |
+| 7 | Impostazioni per utente | Numero di rinfreschi (1–5), farina e acqua di ognuno, riserva e margine di partenza. "Oggi" segue sempre le impostazioni attuali; ogni giornata salva una copia dei parametri usati, quindi lo storico non cambia se cambiano le impostazioni. Un rinfresco aggiunto parte da 90 g e 40% |
+| 8 | Extra | Modalità cucina (un rinfresco per schermata, "Fatto" salvato nella giornata, wake lock dello schermo), PWA installabile e offline, download `.xlsx`/`.ods`, tema automatico/chiaro/scuro (preferenza del dispositivo, in `localStorage`) |
+| 9 | Calcolo inverso | Valori salvati sul dispositivo (`localStorage`, per utente), non su Firestore |
+| 10 | Privacy | Pagina `/privacy` con email di contatto (da variabile d'ambiente); "Elimina account" cancella giornate, preferiti, impostazioni e poi l'account (chiede di riconfermare l'identità se l'accesso non è recente) |
+| 11 | Lingua | Solo italiano. Numeri sempre con il punto delle migliaia (`1.816 g`, come nel foglio di calcolo: di base l'italiano non lo mette sotto i 10.000) |
+| 12 | Configurazione | Mai nel repository: `.env.local` in locale, secret di GitHub Actions in produzione |
+
+### 7.2 Modello dei dati (Firestore)
+
+```
+utenti/{uid}                         { rinfreschi: [{farina, acqua}], riserva, margine, aggiornato }
+utenti/{uid}/giornate/{AAAA-MM-GG}   { data, impasti: [{id, nome, grammi}], riserva, margine,
+                                       hoAdesso (num|null), hoAdessoDaGiornata (data|null),
+                                       parametri: [{farina, acqua}], fatti: [bool],
+                                       riepilogo: {partenza, totaleImpasti, ottenuto, numeroImpasti}, aggiornato }
+utenti/{uid}/preferiti/{id}          { nome, grammi, aggiornato }
+```
+`acqua` e `margine` sono frazioni (0,35 = 35%). Regole (`firestore.rules`): ogni utente legge e scrive solo sotto
+`utenti/{suo uid}`; campi ammessi elencati; grammi 0–100.000, frazioni 0–1, 1–5 rinfreschi, al massimo 50 impasti;
+tutto il resto è chiuso. Test sull'emulatore: `tests/regole/`.
+
+### 7.3 Schermate
+
+1. **Accedi**: presentazione + accesso / registrazione / recupero password.
+2. **Oggi**: impasti (con preferiti e stella), riserva e margine, "ho adesso"; risultato grande "Da rinfrescare al 1°
+   rinfresco", controllo basta/non basta, "Cosa pesare" (un riquadro per rinfresco), "Dopo l'ultimo rinfresco" (barra e
+   divisione) e capacità di domani.
+3. **Modalità cucina**: un passo per rinfresco + passo finale "Dividi".
+4. **Al contrario**, **Storico** (elenco + dettaglio giornata), **Preferiti**, **Impostazioni**, **Privacy**, **Come funziona**.
+
+Navigazione: barra in alto su computer, barra in basso su telefono (Oggi, Al contrario, Storico, Impostazioni). Stato del
+salvataggio sempre visibile: "Salvato", "Salvataggio…", "Senza rete: salvato qui", "Non salvato".
+
+### 7.4 Sicurezza del progetto Firebase
+
+- Domini autorizzati per l'accesso: `localhost`, i domini Firebase del progetto e `markco.github.io`.
+- Chiave API limitata (referrer) agli stessi domini.
+- App Check con reCAPTCHA v3: già previsto nel codice; si attiva impostando il secret `VITE_RECAPTCHA_SITE_KEY` e
+  registrando il sito in Firebase App Check.
+- Nessuna fatturazione sul progetto: oltre le quote gratuite il servizio si ferma, non addebita.

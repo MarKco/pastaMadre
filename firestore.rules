@@ -1,0 +1,59 @@
+rules_version = '2';
+
+// Pasta Madre: ogni utente legge e scrive SOLO sotto utenti/{suo uid}.
+//   utenti/{uid}                       impostazioni
+//   utenti/{uid}/giornate/{AAAA-MM-GG}  una scheda per giorno
+//   utenti/{uid}/preferiti/{id}        impasti preferiti
+// Tutto il resto è chiuso. Test: npm run test:regole (emulatore).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function proprietario(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function grammi(x) {
+      return x is number && x >= 0 && x <= 100000;
+    }
+    function frazione(x) {
+      return x is number && x >= 0 && x <= 1;
+    }
+    function rinfreschiValidi(r) {
+      return r is list && r.size() >= 1 && r.size() <= 5;
+    }
+
+    match /utenti/{uid} {
+      allow read, delete: if proprietario(uid);
+      allow create, update: if proprietario(uid)
+        && request.resource.data.keys().hasOnly(['rinfreschi', 'riserva', 'margine', 'aggiornato'])
+        && rinfreschiValidi(request.resource.data.rinfreschi)
+        && grammi(request.resource.data.riserva)
+        && frazione(request.resource.data.margine);
+
+      match /giornate/{data} {
+        allow read, delete: if proprietario(uid);
+        allow create, update: if proprietario(uid)
+          && data.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && request.resource.data.data == data
+          && request.resource.data.keys().hasOnly(['data', 'impasti', 'riserva', 'margine', 'hoAdesso', 'hoAdessoDaGiornata', 'parametri', 'fatti', 'riepilogo', 'aggiornato'])
+          && request.resource.data.impasti is list && request.resource.data.impasti.size() <= 50
+          && grammi(request.resource.data.riserva)
+          && frazione(request.resource.data.margine)
+          && (request.resource.data.hoAdesso == null || grammi(request.resource.data.hoAdesso))
+          && rinfreschiValidi(request.resource.data.parametri);
+      }
+
+      match /preferiti/{id} {
+        allow read, delete: if proprietario(uid);
+        allow create, update: if proprietario(uid)
+          && request.resource.data.keys().hasOnly(['nome', 'grammi', 'aggiornato'])
+          && request.resource.data.nome is string
+          && request.resource.data.nome.size() >= 1 && request.resource.data.nome.size() <= 60
+          && grammi(request.resource.data.grammi);
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

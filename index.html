@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Pasta Madre · calcolo dei rinfreschi</title>
+    <meta name="description" content="Quanta pasta madre mettere nel primo rinfresco per avere abbastanza per gli impasti e la riserva di domani. Gratis, anche dal telefono." />
+    <meta name="theme-color" content="#a0692b" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#18120d" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/pastaMadre/icona.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/pastaMadre/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Pasta Madre" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta property="og:title" content="Pasta Madre · calcolo dei rinfreschi" />
+    <meta property="og:description" content="Sempre la pasta madre giusta, al grammo." />
+    <meta property="og:image" content="https://markco.github.io/pastaMadre/icona-512.png" />
+    <script>
+      // tema scelto prima che React parta, per evitare il lampo bianco
+      try {
+        var t = localStorage.getItem("pastamadre.tema");
+        if (t === "scuro") document.documentElement.setAttribute("data-theme", "dark");
+        if (t === "chiaro") document.documentElement.setAttribute("data-theme", "light");
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
