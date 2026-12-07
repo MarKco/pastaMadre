@@ -1,0 +1,39 @@
+name: Controlla gli iscritti
+
+# Ogni ora: avvisa (con una issue) dei nuovi iscritti e delle soglie raggiunte,
+# e chiude/riapre le registrazioni su Firebase Auth in base al limite di config/limiti.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  id-token: write # per collegarsi a Google Cloud senza chiavi (Workload Identity Federation)
+
+concurrency:
+  group: iscritti
+  cancel-in-progress: false
+
+jobs:
+  controlla:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - id: google
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_SA_EMAIL }}
+          token_format: access_token
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Controlla iscritti e registrazioni
+        run: node scripts/controlla-iscritti.mjs
+        env:
+          GOOGLE_TOKEN: ${{ steps.google.outputs.access_token }}
+          PROGETTO: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROPRIETARIO: ${{ github.repository_owner }}
