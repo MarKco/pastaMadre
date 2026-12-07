@@ -264,3 +264,29 @@ Colori naturali e pastello. Chiaro: sfondo `#f6f5ef`, superfici bianche, testo `
 superfici `#1b2420`, salvia chiara `#8fbf9f`. Titoli in Fraunces, testo in Nunito Sans. Icona: barattolo con pasta madre
 che sborda ed elastico terracotta su fondo salvia. Screenshot aggiornati in `docs/screenshot/` (rigenerati con lo script
 di prova sugli emulatori).
+
+### 7.6 Limiti e sicurezza (2026-12-07)
+
+- **Posti limitati**: per scrivere serve `iscritti/{uid}`; le regole permettono al massimo `config/limiti.maxUtenti`
+  posti (oggi **10**) con il contatore `contatori/utenti.n`, aggiornato nello stesso batch. Al primo accesso il sito
+  occupa un posto (`assicuraIscrizione`); se non c'è posto cancella l'account appena creato e mostra "iscrizioni chiuse".
+  Eliminare l'account libera il posto. Per aprire a più persone: cambiare `maxUtenti` dalla console Firestore.
+- **Limite giornaliero**: ogni scrittura (giornata, preferito, impostazioni) avanza `utenti/{uid}.uso {giorno, n}`
+  nello stesso batch; al massimo `config/limiti.maxScrittureGiorno` (oggi **300**) al giorno UTC. Le giornate si
+  scrivono solo per date entro ±2 giorni da oggi. Le cancellazioni non contano. Le **letture non si possono limitare**
+  con le regole: contro gli abusi in lettura servirà App Check.
+- "Esci" ed "Elimina account" svuotano la cache di Firestore (IndexedDB) e i dati del sito nel browser.
+- Content-Security-Policy in un `<meta>` aggiunto alla build di produzione (plugin in `vite.config.ts`).
+- `localhost` tolto da domini autorizzati e chiave API: in locale si sviluppa con gli emulatori
+  (`npm run emulatori`, `npm run emulatori:dati`, `npm run dev:emulatori`).
+- Dependabot attivo. Avvisi accettati: `@grpc/grpc-js` (dentro Firebase, usato solo in Node) e `glob`/`minimatch`
+  (dentro workbox-build, solo in build).
+
+### 7.7 Da fare
+
+- Workflow GitHub Actions orario (identità senza chiavi, Workload Identity Federation, permessi minimi): conta gli
+  iscritti, commenta una issue "Nuovi utenti" a ogni nuovo iscritto (solo numeri: il repository è pubblico), apre una
+  issue alle soglie 10, 25, 50, 100, 250, 500, 1000 e chiude le registrazioni su Firebase Auth
+  (`client.permissions.disabledUserSignup`) quando gli iscritti arrivano a `maxUtenti`.
+- Login con Apple (serve un account Apple Developer a pagamento).
+- App Check con reCAPTCHA v3.

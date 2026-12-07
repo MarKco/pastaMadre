@@ -158,6 +158,13 @@ una volta con la rete attiva.
 **Perché i grammi sono a volte "strani", tipo 51 invece di 50?**
 Il sito arrotonda sempre **per eccesso**, così la pasta madre ottenuta non è mai meno di quella che serve.
 
+**Mi dice "Le iscrizioni sono chiuse".**
+Per ora il sito accetta un numero limitato di utenti. Riprova più avanti.
+
+**Mi dice "Limite di oggi raggiunto".**
+Ogni utente può fare fino a 300 salvataggi al giorno (protegge il sito dagli abusi). I calcoli funzionano lo stesso;
+le modifiche tornano a salvarsi il giorno dopo.
+
 **Chi vede i miei dati?**
 Solo tu. I dettagli sono nella pagina [Privacy](https://markco.github.io/pastaMadre/#/privacy).
 

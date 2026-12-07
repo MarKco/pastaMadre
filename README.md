@@ -98,7 +98,8 @@ src/
 ├── components/        interfaccia comune
 └── pages/             Oggi, Cucina, Contrario, Storico, Preferiti, Impostazioni, Accedi, Privacy, Guida
 tests/                 test del calcolo (casi di SPECIFICHE §4) e delle regole Firestore
-firestore.rules        ogni utente legge e scrive solo i propri dati
+firestore.rules        ogni utente solo i propri dati, posti limitati, limite giornaliero di scritture
+scripts/               dati di configurazione per l'emulatore
 public/                icona (SVG + PNG per l'app installabile)
 docs/screenshot/       immagini di README e guida
 ```
@@ -115,12 +116,13 @@ npm test                 # test del calcolo
 **Con gli emulatori** (nessun dato reale, nessuna configurazione; serve Java):
 ```bash
 npm run emulatori        # in un terminale: Auth + Firestore su 127.0.0.1, interfaccia su :4000
+npm run emulatori:dati   # crea config/limiti e contatori/utenti nell'emulatore
 npm run dev:emulatori    # in un altro: http://localhost:5173/pastaMadre/
 npm run test:regole      # test delle regole di sicurezza sull'emulatore
 ```
 
-**Con il progetto Firebase vero**: copia `.env.example` in `.env.local`, compila i valori
-(`firebase apps:sdkconfig WEB --project <id>`), poi `npm run dev`.
+Il progetto Firebase vero accetta richieste solo dal sito pubblicato (domini autorizzati e chiave API limitati):
+in locale si lavora con gli emulatori. Limiti, CSP e scelte di sicurezza: [SPECIFICHE.md §7.6](SPECIFICHE.md).
 
 ### Configurazione e segreti
 
