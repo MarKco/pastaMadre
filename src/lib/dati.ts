@@ -189,7 +189,7 @@ export function dataLeggibile(data: string, conAnno = true): string {
 export function normalizzaImpostazioni(d: Partial<Impostazioni> | undefined): Impostazioni {
   const rinfreschi =
     Array.isArray(d?.rinfreschi) && d!.rinfreschi.length > 0
-      ? d!.rinfreschi.map((r) => ({ farina: Number(r.farina) || 0, acqua: Number(r.acqua) || 0 }))
+      ? d!.rinfreschi.map((r) => ({ farina: Number(r.farina) || 0, acqua: Number(r.acqua) || 0, scarto: Number(r.scarto) || 0 }))
       : RINFRESCHI_DEFAULT;
   return {
     rinfreschi,

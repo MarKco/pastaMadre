@@ -95,6 +95,11 @@ export function ElencoRinfreschi({ righe, fatti }: { righe: RigaRinfresco[]; fat
               <span>{r.numero}° rinfresco</span>
               <span className="num">→ {g(r.totale)}</span>
             </div>
+            {r.scarto > 0 && (
+              <div className="scarto-riga">
+                Prendi {g(r.presa)}, togli <strong>{g(r.scarto)}</strong> di scarto ({pct(r.percentualeScarto)}) e rinfresca il resto:
+              </div>
+            )}
             <div className="pesate">
               <div className="pesata">
                 <div className="nome">Pasta madre</div>

@@ -11,6 +11,11 @@ export interface ParametriRinfresco {
   farina: number;
   /** acqua come frazione della farina (0.35 = 35%) */
   acqua: number;
+  /**
+   * scarto prima del rinfresco, come frazione della pasta madre presa (0.05 = 5%):
+   * la parte che si perde nell'acqua o si secca in alto e si toglie. Assente = 0.
+   */
+  scarto?: number;
 }
 
 export interface Impasto {
@@ -21,6 +26,12 @@ export interface Impasto {
 
 export interface RigaRinfresco {
   numero: number;
+  /** pasta madre presa (dal rinfresco prima, o quella di partenza) */
+  presa: number;
+  /** grammi da scartare prima di rinfrescare */
+  scarto: number;
+  percentualeScarto: number;
+  /** pasta madre che si rinfresca davvero (presa − scarto) */
   pastaMadre: number;
   farina: number;
   acqua: number;
@@ -55,7 +66,8 @@ export const RINFRESCHI_DEFAULT: ParametriRinfresco[] = [
   { farina: 90, acqua: 0.4 },
   { farina: 90, acqua: 0.4 },
 ];
-export const RINFRESCO_NUOVO: ParametriRinfresco = { farina: 90, acqua: 0.4 };
+export const RINFRESCO_NUOVO: ParametriRinfresco = { farina: 90, acqua: 0.4, scarto: 0 };
+export const MAX_SCARTO = 0.5;
 export const MIN_RINFRESCHI = 1;
 export const MAX_RINFRESCHI = 5;
 export const RISERVA_DEFAULT = 300;
@@ -78,8 +90,10 @@ function numero(x: unknown): number {
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
 
+const scartoDi = (p: ParametriRinfresco) => Math.min(MAX_SCARTO, numero(p.scarto));
+
 export function moltiplicatoreRinfresco(p: ParametriRinfresco): number {
-  return 1 + (numero(p.farina) / 100) * (1 + numero(p.acqua));
+  return (1 - scartoDi(p)) * (1 + (numero(p.farina) / 100) * (1 + numero(p.acqua)));
 }
 
 export function moltiplicatoreTotale(parametri: ParametriRinfresco[]): number {
@@ -88,13 +102,26 @@ export function moltiplicatoreTotale(parametri: ParametriRinfresco[]): number {
 
 export function catena(partenza: number, parametri: ParametriRinfresco[]): RigaRinfresco[] {
   const righe: RigaRinfresco[] = [];
-  let pm = Math.max(0, Math.round(numero(partenza)));
+  let presa = Math.max(0, Math.round(numero(partenza)));
   parametri.forEach((p, i) => {
+    // lo scarto si arrotonda per eccesso: meglio contare un grammo perso in più che uno in meno
+    const scarto = Math.min(presa, perEccesso(presa * scartoDi(p)));
+    const pm = presa - scarto;
     const farina = perEccesso((pm * numero(p.farina)) / 100);
     const acqua = perEccesso(farina * numero(p.acqua));
     const totale = pm + farina + acqua;
-    righe.push({ numero: i + 1, pastaMadre: pm, farina, acqua, percentualeAcqua: numero(p.acqua), totale });
-    pm = totale;
+    righe.push({
+      numero: i + 1,
+      presa,
+      scarto,
+      percentualeScarto: scartoDi(p),
+      pastaMadre: pm,
+      farina,
+      acqua,
+      percentualeAcqua: numero(p.acqua),
+      totale,
+    });
+    presa = totale;
   });
   return righe;
 }
@@ -112,8 +139,13 @@ export function calcolaDiretto(input: {
   const M = moltiplicatoreTotale(input.parametri);
 
   const obiettivo = perEccesso((totaleImpasti + riserva) * (1 + margine));
-  const partenza = M > 0 ? perEccesso(obiettivo / M) : 0;
-  const rinfreschi = catena(partenza, input.parametri);
+  let partenza = M > 0 ? perEccesso(obiettivo / M) : 0;
+  let rinfreschi = catena(partenza, input.parametri);
+  // con lo scarto (sottratto e arrotondato per eccesso) può mancare qualche grammo: si aggiunge finché basta
+  for (let i = 0; M > 0 && i < 1000 && rinfreschi.length && rinfreschi[rinfreschi.length - 1].totale < obiettivo; i++) {
+    partenza++;
+    rinfreschi = catena(partenza, input.parametri);
+  }
   const ottenuto = rinfreschi.length ? rinfreschi[rinfreschi.length - 1].totale : partenza;
   const avanzo = ottenuto - totaleImpasti - riserva;
 

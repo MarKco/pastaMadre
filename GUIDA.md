@@ -53,8 +53,8 @@ la **stella** accanto all'impasto: diventa arancione.
 #### Riserva, margine e "ho adesso"
 
 - **Riserva per domani**: quanta pasta madre tenere da parte per ripartire domani (di base 300 g).
-- **Margine di sicurezza**: un po' di pasta in più per quella che resta nella ciotola e il calo di peso (di base 3%).
-  Se non lo vuoi, scrivi 0.
+- **Margine finale**: un po' di pasta in più per quella che resta nella ciotola dopo l'ultimo rinfresco (di base 3%).
+  Se non lo vuoi, scrivi 0. Lo **scarto** di ogni singolo rinfresco si imposta invece in Impostazioni (vedi sotto).
 - **Pasta madre che ho adesso**: si compila **da sola** con la riserva che hai tenuto l'ultima volta. Sotto c'è scritto
   *"È la riserva tenuta ieri"*. Se ne hai una quantità diversa, scrivi il peso vero.
 
@@ -119,14 +119,19 @@ ricorrenti.
 In **Impostazioni** scegli il tuo modo di rinfrescare:
 
 - **quanti rinfreschi** fai al giorno (da 1 a 5), con i pulsanti − e +;
-- per ogni rinfresco, **la farina** ogni 100 g di pasta madre e **l'acqua** in percentuale sulla farina;
+- per ogni rinfresco, **la farina** ogni 100 g di pasta madre, **l'acqua** in percentuale sulla farina e lo
+  **scarto prima**: la parte di pasta madre che si perde prima di rinfrescare (quella che resta nell'acqua, o la parte
+  secca in alto da togliere). Con lo scarto, in "Cosa pesare" e in modalità cucina il sito ti dice quanta pasta madre
+  prendere, quanta toglierne e quanta rinfrescarne, e la pasta madre di partenza aumenta di conseguenza;
 - **la riserva e il margine** con cui parte ogni nuova giornata;
 - **l'aspetto**: automatico (segue il telefono), chiaro o scuro;
 - il **download del foglio di calcolo**;
 - **Esci** ed **Elimina account**, che cancella l'account e tutti i tuoi dati.
 
-Le impostazioni valgono da oggi in poi: lo storico tiene quelle usate ogni giorno. *Torna a 3 rinfreschi* rimette le
-proporzioni di base (35%, 40%, 40%).
+Le impostazioni valgono da oggi in poi: lo storico tiene quelle usate ogni giorno. *Torna ai valori di base* rimette
+3 rinfreschi con acqua al 35%, 40% e 40% e nessuno scarto. Se usi lo scarto, puoi abbassare il margine finale.
+
+Lo scarto per rinfresco c'è solo nel sito: il foglio di calcolo ha un unico margine finale.
 
 ![Impostazioni](docs/screenshot/impostazioni.png)
 

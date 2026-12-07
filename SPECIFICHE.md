@@ -282,11 +282,40 @@ di prova sugli emulatori).
 - Dependabot attivo. Avvisi accettati: `@grpc/grpc-js` (dentro Firebase, usato solo in Node) e `glob`/`minimatch`
   (dentro workbox-build, solo in build).
 
-### 7.7 Da fare
+### 7.7 Scarto per rinfresco (2026-12-07)
 
-- Workflow GitHub Actions orario (identità senza chiavi, Workload Identity Federation, permessi minimi): conta gli
-  iscritti, commenta una issue "Nuovi utenti" a ogni nuovo iscritto (solo numeri: il repository è pubblico), apre una
-  issue alle soglie 10, 25, 50, 100, 250, 500, 1000 e chiude le registrazioni su Firebase Auth
-  (`client.permissions.disabledUserSignup`) quando gli iscritti arrivano a `maxUtenti`.
+Richiesta: la pasta madre vive in acqua, perde lievito a contatto con l'acqua e si secca un po' in alto: serve un
+margine per ogni rinfresco, non solo uno globale.
+
+- Ogni rinfresco ha `scarto` (frazione 0–0,5, assente = 0) nelle impostazioni e nei `parametri` di ogni giornata.
+- Lo scarto si toglie **prima** del rinfresco: `scarto = ⌈presa × s⌉`, `rinfrescata = presa − scarto`, poi farina e
+  acqua come sempre sulla pasta rinfrescata. `moltiplicatore = (1 − s) × (1 + f/100 × (1 + a))`.
+- Partenza = `⌈obiettivo / M⌉`, poi +1 g finché la catena non arriva all'obiettivo (con lo scarto arrotondato per
+  eccesso possono mancare un paio di grammi). Con scarto 0 i risultati sono identici a prima e al foglio di calcolo.
+- Il margine globale resta come **margine finale** (pasta che resta nella ciotola dopo l'ultimo rinfresco).
+- Esempio: 100 g, 5% a ogni rinfresco → 100−5=95 +86+31 = 212 → 212−11=201 +181+73 = 455 → 455−23=432 +389+156 = 977.
+- Il foglio di calcolo non ha lo scarto per rinfresco.
+
+### 7.8 Notifiche sugli iscritti (2026-12-07)
+
+Workflow `.github/workflows/iscritti.yml`, ogni ora (minuto 17) e a mano, script `scripts/controlla-iscritti.mjs`:
+- legge `contatori/utenti.n` e `config/limiti.maxUtenti`;
+- issue "Iscritti a Pasta Madre" (etichetta `iscritti`, assegnata al proprietario): un commento quando il numero cambia
+  e quando le registrazioni si chiudono o riaprono; lo stato è in un commento HTML nascosto
+  `<!-- iscritti:N registrazioni:aperte|chiuse -->`;
+- una issue per soglia raggiunta (10, 25, 50, 100, 250, 500, 1000; etichetta `soglia-iscritti`);
+- iscritti ≥ limite → `client.permissions.disabledUserSignup = true` su Firebase Auth (vale anche per Google); sotto
+  il limite → `false`;
+- solo numeri nelle issue: il repository è pubblico.
+
+Accesso a Google Cloud senza chiavi: Workload Identity Federation (pool `github`, provider `pastamadre`, condizione
+`repository == MarKco/pastaMadre && ref == refs/heads/main`), account di servizio `notifiche-github` con il ruolo su
+misura `notificheUtenti` (`datastore.entities.get`, `firebaseauth.configs.get`, `firebaseauth.configs.update`).
+Secret: `GCP_WIF_PROVIDER`, `GCP_SA_EMAIL`, `VITE_FIREBASE_PROJECT_ID`. Provato il 2026-12-07: chiusura e
+riapertura delle registrazioni con il limite portato temporaneamente a 2.
+
+### 7.9 Da fare
+
+- Registrazione senza email obbligatoria (proposta: email facoltativa, senza email niente recupero password).
 - Login con Apple (serve un account Apple Developer a pagamento).
 - App Check con reCAPTCHA v3.

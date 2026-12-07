@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { Avviso, Caricamento, InputGrammi, InputPercentuale } from "../components/ui";
 import { eliminaAccount, esci, messaggioErrore, riconferma, useAuth, usaPassword } from "../lib/auth";
-import { MAX_RINFRESCHI, MIN_RINFRESCHI, RINFRESCO_NUOVO, moltiplicatoreTotale } from "../lib/calcolo";
+import { MAX_RINFRESCHI, MAX_SCARTO, MIN_RINFRESCHI, RINFRESCO_NUOVO, moltiplicatoreTotale } from "../lib/calcolo";
 import { IMPOSTAZIONI_DEFAULT, salvaImpostazioni, type Impostazioni as Imp } from "../lib/dati";
 import { traccia, useImpostazioni, useTema, type Tema } from "../lib/hooks";
 
@@ -79,7 +79,15 @@ export default function Impostazioni() {
                     <span className="piccolo">Acqua sulla farina</span>
                     <InputPercentuale etichetta={`Acqua, ${i + 1}° rinfresco`} nascondiEtichetta valore={r.acqua} onChange={(v) => setRinfresco(i, { acqua: v })} />
                   </div>
-                  <span />
+                  <div className="campo">
+                    <span className="piccolo">Scarto prima</span>
+                    <InputPercentuale
+                      etichetta={`Scarto, ${i + 1}° rinfresco`}
+                      nascondiEtichetta
+                      valore={r.scarto ?? 0}
+                      onChange={(v) => setRinfresco(i, { scarto: Math.min(MAX_SCARTO, v) })}
+                    />
+                  </div>
                 </div>
               ))}
             </div>
@@ -87,8 +95,13 @@ export default function Impostazioni() {
               In tutto la pasta madre cresce di <strong>{moltiplicatoreTotale(bozza.rinfreschi).toLocaleString("it-IT", { maximumFractionDigits: 2 })} volte</strong>.
               Esempio: 90 g di farina e acqua al 35% fanno diventare 100 g di pasta madre 221,5 g.
             </p>
+            <p className="muted piccolo">
+              <strong>Scarto</strong>: la parte di pasta madre che si perde prima di rinfrescare (nell'acqua, o la parte secca
+              in alto). Il calcolo la toglie e aumenta la pasta madre di partenza. Se usi lo scarto, puoi abbassare il
+              margine finale qui sotto. Valori di base: 3 rinfreschi, acqua al 35%, 40% e 40%, nessuno scarto.
+            </p>
             <button className="btn btn-tenue" onClick={() => cambia({ ...bozza, rinfreschi: IMPOSTAZIONI_DEFAULT.rinfreschi })}>
-              <RotateCcw size={16} /> Torna a 3 rinfreschi (35%, 40%, 40%)
+              <RotateCcw size={16} /> Torna ai valori di base
             </button>
           </section>
 
@@ -101,8 +114,8 @@ export default function Impostazioni() {
                 <InputGrammi etichetta="Riserva predefinita" nascondiEtichetta valore={bozza.riserva} onChange={(v) => cambia({ ...bozza, riserva: v ?? 0 })} />
               </div>
               <div className="campo">
-                <span>Margine di sicurezza</span>
-                <InputPercentuale etichetta="Margine predefinito" nascondiEtichetta valore={bozza.margine} onChange={(v) => cambia({ ...bozza, margine: v })} />
+                <span>Margine finale</span>
+                <InputPercentuale etichetta="Margine finale predefinito" nascondiEtichetta valore={bozza.margine} onChange={(v) => cambia({ ...bozza, margine: v })} />
               </div>
             </div>
           </section>

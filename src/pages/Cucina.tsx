@@ -68,7 +68,16 @@ export default function Cucina() {
           <h1>{attuale + 1}° rinfresco</h1>
           {attuale > 0 && <p className="muted">Usa tutta la pasta madre del rinfresco precedente.</p>}
           <div className="grande">
-            <div className="peso"><span>Pasta madre</span><strong className="num">{r.rinfreschi[attuale].pastaMadre}<small> g</small></strong></div>
+            {r.rinfreschi[attuale].scarto > 0 && (
+              <>
+                <div className="peso"><span>Prendi</span><strong className="num">{r.rinfreschi[attuale].presa}<small> g</small></strong></div>
+                <div className="peso scarto">
+                  <span>Togli lo scarto <small className="muted">({pct(r.rinfreschi[attuale].percentualeScarto)})</small></span>
+                  <strong className="num">{r.rinfreschi[attuale].scarto}<small> g</small></strong>
+                </div>
+              </>
+            )}
+            <div className="peso"><span>{r.rinfreschi[attuale].scarto > 0 ? "Rinfresca" : "Pasta madre"}</span><strong className="num">{r.rinfreschi[attuale].pastaMadre}<small> g</small></strong></div>
             <div className="peso"><span>Farina</span><strong className="num">{r.rinfreschi[attuale].farina}<small> g</small></strong></div>
             <div className="peso">
               <span>Acqua <small className="muted">({pct(r.rinfreschi[attuale].percentualeAcqua)})</small></span>

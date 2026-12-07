@@ -100,3 +100,44 @@ describe("numero di rinfreschi variabile", () => {
     expect(r.obiettivo).toBe(100);
   });
 });
+
+describe("scarto per rinfresco", () => {
+  const conScarto = (s: number) => RINFRESCHI_DEFAULT.map((p) => ({ ...p, scarto: s }));
+
+  it("100 g con il 5% di scarto a ogni rinfresco (calcolato a mano)", () => {
+    // 1°: 100 − 5 = 95 → +86 farina +31 acqua = 212
+    // 2°: 212 − 11 = 201 → +181 +73 = 455
+    // 3°: 455 − 23 = 432 → +389 +156 = 977
+    const r = calcolaInverso({ partenza: 100, riserva: 0, margine: 0, parametri: conScarto(0.05) });
+    expect(r.rinfreschi.map((x) => [x.presa, x.scarto, x.pastaMadre, x.farina, x.acqua, x.totale])).toEqual([
+      [100, 5, 95, 86, 31, 212],
+      [212, 11, 201, 181, 73, 455],
+      [455, 23, 432, 389, 156, 977],
+    ]);
+  });
+
+  it("scarto 0 = stesso risultato di prima", () => {
+    const base = { impasti: [{ grammi: 1450 }], riserva: 300, margine: 0.03, hoAdesso: null };
+    const a = calcolaDiretto({ ...base, parametri: RINFRESCHI_DEFAULT });
+    const b = calcolaDiretto({ ...base, parametri: conScarto(0) });
+    expect(b.partenza).toBe(a.partenza);
+    expect(b.rinfreschi.map((x) => x.totale)).toEqual(a.rinfreschi.map((x) => x.totale));
+    expect(b.rinfreschi.every((x) => x.scarto === 0 && x.presa === x.pastaMadre)).toBe(true);
+  });
+
+  it.each([0.02, 0.05, 0.1, 0.2])("con %s di scarto la partenza basta ed è al massimo 1 g sopra la minima", (s) => {
+    for (const g of [0, 50, 380, 1450, 2400, 7000]) {
+      const r = calcolaDiretto({ impasti: [{ grammi: g }], riserva: 300, margine: 0, hoAdesso: null, parametri: conScarto(s) });
+      expect(r.ottenuto).toBeGreaterThanOrEqual(r.obiettivo);
+      const meno2 = calcolaInverso({ partenza: r.partenza - 2, riserva: 0, margine: 0, parametri: conScarto(s) });
+      expect(meno2.ottenuto).toBeLessThan(r.obiettivo);
+    }
+  });
+
+  it("lo scarto aumenta la pasta madre di partenza", () => {
+    const base = { impasti: [{ grammi: 1450 }], riserva: 300, margine: 0, hoAdesso: null };
+    const senza = calcolaDiretto({ ...base, parametri: conScarto(0) });
+    const con = calcolaDiretto({ ...base, parametri: conScarto(0.05) });
+    expect(con.partenza).toBeGreaterThan(senza.partenza);
+  });
+});

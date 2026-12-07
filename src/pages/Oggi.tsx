@@ -162,12 +162,13 @@ export default function Oggi() {
                 <InputGrammi etichetta="Riserva per domani" nascondiEtichetta valore={giornata.riserva} onChange={(v) => aggiorna({ riserva: v ?? 0 })} />
               </div>
               <div className="campo">
-                <span>Margine di sicurezza</span>
-                <InputPercentuale etichetta="Margine di sicurezza" nascondiEtichetta valore={giornata.margine} onChange={(v) => aggiorna({ margine: v })} />
+                <span>Margine finale</span>
+                <InputPercentuale etichetta="Margine finale" nascondiEtichetta valore={giornata.margine} onChange={(v) => aggiorna({ margine: v })} />
               </div>
             </div>
             <p className="muted piccolo" style={{ marginTop: 8 }}>
-              Il margine copre la pasta che resta nella ciotola e il calo di peso.
+              Il margine finale copre la pasta che resta nella ciotola dopo l'ultimo rinfresco. Lo scarto di ogni
+              rinfresco si imposta in <Link to="/impostazioni">Impostazioni</Link>.
             </p>
             <div className="campo" style={{ marginTop: 14 }}>
               <span>Pasta madre che ho adesso <span className="muted">(facoltativo)</span></span>

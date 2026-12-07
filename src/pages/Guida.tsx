@@ -20,10 +20,19 @@ export default function Guida() {
       </p>
       <p>Numero di rinfreschi, farina e acqua si cambiano in <Link to="/impostazioni">Impostazioni</Link>.</p>
 
+      <h2>Lo scarto di ogni rinfresco</h2>
+      <p>
+        Prima di ogni rinfresco una parte della pasta madre si perde: quella che resta nell'acqua, o la parte secca in alto
+        che si toglie. In <Link to="/impostazioni">Impostazioni</Link> puoi indicare lo <strong>scarto</strong> di ogni
+        rinfresco in percentuale. Il sito ti dice quanta pasta madre prendere, quanta toglierne e quanta rinfrescarne, e
+        aumenta di conseguenza la pasta madre di partenza. Il <strong>margine finale</strong> copre invece solo quello che
+        resta nella ciotola dopo l'ultimo rinfresco: se usi lo scarto, puoi abbassarlo.
+      </p>
+
       <h2>Il calcolo</h2>
       <ol>
         <li>Si sommano i grammi di pasta madre di tutti gli impasti.</li>
-        <li>Si aggiunge la riserva per domani, poi il margine di sicurezza (di base il 3%, per la pasta che resta nella ciotola e il calo di peso).</li>
+        <li>Si aggiunge la riserva per domani, poi il margine finale (di base il 3%, per la pasta che resta nella ciotola).</li>
         <li>Si divide per quanto cresce la pasta madre in tutti i rinfreschi: è la pasta madre da cui partire.</li>
       </ol>
       <p>

@@ -46,8 +46,8 @@ export default function Contrario() {
                 <InputGrammi etichetta="Riserva per domani" nascondiEtichetta valore={riserva} onChange={(x) => setV({ ...v, riserva: x ?? 0 })} />
               </div>
               <div className="campo">
-                <span>Margine di sicurezza</span>
-                <InputPercentuale etichetta="Margine di sicurezza" nascondiEtichetta valore={margine} onChange={(x) => setV({ ...v, margine: x })} />
+                <span>Margine finale</span>
+                <InputPercentuale etichetta="Margine finale" nascondiEtichetta valore={margine} onChange={(x) => setV({ ...v, margine: x })} />
               </div>
             </div>
           </section>
