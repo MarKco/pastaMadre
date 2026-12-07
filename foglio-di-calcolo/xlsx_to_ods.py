@@ -190,7 +190,8 @@ for ws in wb.worksheets:
                     covered.add((r, c))
 
     max_r, max_c = ws.max_row, ws.max_column
-    out = [f'<table:table table:name={quoteattr(ws.title)} table:style-name="ta1"'
+    stile_tabella = "ta2" if ws.sheet_state == "hidden" else "ta1"
+    out = [f'<table:table table:name={quoteattr(ws.title)} table:style-name="{stile_tabella}"'
            + (' table:protected="true"' if ws.protection.sheet else "") + ">"]
     for ci in range(1, max_c + 1):
         letter = chr(64 + ci)
@@ -272,7 +273,7 @@ FONTS = '<office:font-face-decls><style:font-face style:name="Arial" svg:font-fa
 content = (
     '<?xml version="1.0" encoding="UTF-8"?>'
     f"<office:document-content {NS}>{FONTS}<office:automatic-styles>"
-    '<style:style style:name="ta1" style:family="table"><style:table-properties table:display="true"/></style:style>'
+    '<style:style style:name="ta1" style:family="table"><style:table-properties table:display="true"/></style:style><style:style style:name="ta2" style:family="table"><style:table-properties table:display="false"/></style:style>'
     + "".join(col_styles) + "".join(row_styles) + "".join(x for _, x in _styles.values())
     + "</office:automatic-styles><office:body><office:spreadsheet>"
     + "<table:content-validations>" + "".join(validations) + "</table:content-validations>"

@@ -58,7 +58,7 @@ def inp(ws, ref, value, fmt=G):
     return c
 
 
-def section(ws, row, text, first="B", last="G"):
+def section(ws, row, text, first="B", last="H"):
     ws.merge_cells(f"{first}{row}:{last}{row}")
     c = ws[f"{first}{row}"]
     c.value = text
@@ -103,27 +103,28 @@ def nonneg_validation(ws, rng, pct=False):
 
 def rinfreschi_table(ws, top, start_ref):
     """Tabella dei 3 rinfreschi. top = riga intestazione. Ritorna riga dell'ultimo rinfresco."""
-    heads = ["Rinfresco", "Pasta madre (g)", "Farina (g)", "Acqua (g)", "Acqua %", "Totale ottenuto (g)"]
-    for col, h in zip("BCDEFG", heads):
+    heads = ["Rinfresco", "Prendi (g)", "Togli: scarto (g)", "Rinfresca (g)", "Farina (g)", "Acqua (g)", "Totale ottenuto (g)"]
+    for col, h in zip("BCDEFGH", heads):
         cell(ws, f"{col}{top}", h, F_HEAD, FILL_HEAD, align=CENTER)
     ws.row_dimensions[top].height = 32
     for i in range(3):
         r = top + 1 + i
         s = 5 + i  # riga in Impostazioni
-        pm = start_ref if i == 0 else f"G{r - 1}"
+        pm = start_ref if i == 0 else f"H{r - 1}"
         cell(ws, f"B{r}", f"{i + 1}° rinfresco", F_HEAD, align=CENTER)
         cell(ws, f"C{r}", f"={pm}", F_NORM, fmt=G, align=RIGHT)
-        cell(ws, f"D{r}", f"=ROUNDUP(C{r}*Impostazioni!$C${s}/100,0)", F_NORM, fmt=G, align=RIGHT)
-        cell(ws, f"E{r}", f"=ROUNDUP(D{r}*Impostazioni!$D${s},0)", F_NORM, fmt=G, align=RIGHT)
-        cell(ws, f"F{r}", f"=Impostazioni!$D${s}", F_NORM, fmt=PCT, align=CENTER)
-        cell(ws, f"G{r}", f"=C{r}+D{r}+E{r}", F_HEAD, fmt=G, align=RIGHT)
+        cell(ws, f"D{r}", f"=MIN(C{r},ROUNDUP(C{r}*Impostazioni!$E${s},0))", F_NORM, fmt=G, align=RIGHT)
+        cell(ws, f"E{r}", f"=C{r}-D{r}", F_HEAD, fmt=G, align=RIGHT)
+        cell(ws, f"F{r}", f"=ROUNDUP(E{r}*Impostazioni!$C${s}/100,0)", F_NORM, fmt=G, align=RIGHT)
+        cell(ws, f"G{r}", f"=ROUNDUP(F{r}*Impostazioni!$D${s},0)", F_NORM, fmt=G, align=RIGHT)
+        cell(ws, f"H{r}", f"=E{r}+F{r}+G{r}", F_HEAD, fmt=G, align=RIGHT)
         ws.row_dimensions[r].height = 22
     return top + 3
 
 
 def setup_cols(ws):
     ws.column_dimensions["A"].width = 3
-    for col, w in zip("BCDEFG", [24, 16, 14, 14, 11, 20]):
+    for col, w in zip("BCDEFGH", [22, 13, 12, 13, 12, 12, 16]):
         ws.column_dimensions[col].width = w
     ws.sheet_view.showGridLines = False
     ws.page_setup.orientation = "portrait"
@@ -153,9 +154,10 @@ imp.column_dimensions["B"].width = 18
 imp.column_dimensions["C"].width = 22
 imp.column_dimensions["D"].width = 20
 imp.column_dimensions["E"].width = 20
+imp.column_dimensions["F"].width = 20
 cell(imp, "B1", "Impostazioni dei rinfreschi", F_TITLE, border=False)
 note(imp, "B2:G2", "Di solito non si toccano. Cambiale solo se cambi le proporzioni dei rinfreschi.")
-for col, h in zip("BCDE", ["Rinfresco", "Farina ogni 100 g di pasta madre (g)", "Acqua (% sulla farina)", "Moltiplicatore (quanto cresce)"]):
+for col, h in zip("BCDEF", ["Rinfresco", "Farina ogni 100 g di pasta madre (g)", "Acqua (% sulla farina)", "Scarto prima del rinfresco (%)", "Moltiplicatore (quanto cresce)"]):
     cell(imp, f"{col}4", h, F_HEAD, FILL_HEAD, align=CENTER)
 imp.row_dimensions[4].height = 46
 for i, acqua in enumerate([0.35, 0.40, 0.40]):
@@ -163,16 +165,20 @@ for i, acqua in enumerate([0.35, 0.40, 0.40]):
     cell(imp, f"B{r}", f"{i + 1}° rinfresco", F_HEAD, align=CENTER)
     inp(imp, f"C{r}", 90, G)
     inp(imp, f"D{r}", acqua, PCT)
-    cell(imp, f"E{r}", f"=1+C{r}/100*(1+D{r})", F_NORM, fmt='0.000"×"', align=RIGHT)
-label(imp, 9, "Moltiplicatore totale dei 3 rinfreschi", "B", "D", F_HEAD)
-cell(imp, "E9", "=E5*E6*E7", F_HEAD, fmt='0.000"×"', align=RIGHT)
-note(imp, "B11:G13",
+    inp(imp, f"E{r}", 0, PCT)
+    cell(imp, f"F{r}", f"=(1-E{r})*(1+C{r}/100*(1+D{r}))", F_NORM, fmt='0.000"×"', align=RIGHT)
+label(imp, 9, "Moltiplicatore totale dei 3 rinfreschi", "B", "E", F_HEAD)
+cell(imp, "F9", "=F5*F6*F7", F_HEAD, fmt='0.000"×"', align=RIGHT)
+note(imp, "B11:G15",
      "Esempio: con 90 g di farina e acqua al 35%, ogni 100 g di pasta madre diventano 100 + 90 + 31,5 = 221,5 g "
      "(moltiplicatore 2,215). Farina e acqua vengono sempre arrotondate al grammo PER ECCESSO, così la pasta madre "
-     "ottenuta non è mai meno di quella che serve.")
+     "ottenuta non è mai meno di quella che serve. SCARTO: la parte di pasta madre che si perde prima di ogni "
+     "rinfresco (nell'acqua, o la parte secca in alto). Si toglie prima di aggiungere farina e acqua, arrotondata per "
+     "eccesso. Se usi lo scarto puoi abbassare il margine finale nel foglio Rinfreschi.")
 imp.row_dimensions[11].height = 18
 nonneg_validation(imp, "C5:C7")
 nonneg_validation(imp, "D5:D7", pct=True)
+nonneg_validation(imp, "E5:E7", pct=True)
 protect(imp)
 
 # ---------------------------------------------------------------- Rinfreschi
@@ -215,7 +221,7 @@ r = R_TOT + 2
 section(ws, r, "2.  RISERVA E SICUREZZA")
 R_RIS, R_MARG, R_HO = r + 1, r + 2, r + 3
 label(ws, R_RIS, "Riserva da tenere per domani (g)")
-label(ws, R_MARG, "Margine di sicurezza (pasta che resta in ciotola, cali)")
+label(ws, R_MARG, "Margine finale (pasta che resta in ciotola dopo l'ultimo rinfresco)")
 label(ws, R_HO, "Pasta madre che ho adesso (riserva di ieri) — facoltativo")
 for rr, val, fmt in [(R_RIS, 300, G), (R_MARG, 0.03, PCT), (R_HO, None, G)]:
     ws.merge_cells(f"F{rr}:G{rr}")
@@ -224,7 +230,7 @@ for rr, val, fmt in [(R_RIS, 300, G), (R_MARG, 0.03, PCT), (R_HO, None, G)]:
 nonneg_validation(ws, f"F{R_RIS}")
 nonneg_validation(ws, f"F{R_HO}")
 nonneg_validation(ws, f"F{R_MARG}", pct=True)
-ws[f"F{R_MARG}"].comment = Comment("3% proposto all'inizio. Puoi metterlo a 0% se non vuoi margine.", "Calcolo")
+ws[f"F{R_MARG}"].comment = Comment("3% proposto all'inizio. Puoi metterlo a 0% se non vuoi margine. Lo scarto di ogni rinfresco si imposta nel foglio Impostazioni.", "Calcolo")
 
 r = R_HO + 2
 section(ws, r, "3.  RISULTATO")
@@ -241,7 +247,7 @@ for col in "CDE":
     ws[f"{col}{R_START}"].border = BOX
     ws[f"{col}{R_START}"].fill = FILL_BIG
 ws.merge_cells(f"F{R_START}:G{R_START}")
-cell(ws, f"F{R_START}", f"=ROUNDUP(F{R_TARGET}/Impostazioni!$E$9,0)", F_BIG, FILL_BIG, G, RIGHT)
+cell(ws, f"F{R_START}", "=Calcoli!$C$11", F_BIG, FILL_BIG, G, RIGHT)
 ws[f"G{R_START}"].border = BOX
 ws.row_dimensions[R_START].height = 36
 
@@ -265,7 +271,7 @@ section(ws, r, "5.  DOPO IL 3° RINFRESCO: dividi così")
 rows = [
     ("Per gli impasti", f"=F{R_TOT}"),
     ("Riserva per domani (a temperatura ambiente)", f"=F{R_RIS}"),
-    ("Avanzo di sicurezza", f"=G{R_LAST}-F{R_TOT}-F{R_RIS}"),
+    ("Avanzo di sicurezza", f"=H{R_LAST}-F{R_TOT}-F{R_RIS}"),
 ]
 for k, (txt, f) in enumerate(rows):
     rr = r + 1 + k
@@ -276,14 +282,14 @@ for k, (txt, f) in enumerate(rows):
 rr = r + 4
 label(ws, rr, "Totale ottenuto al 3° rinfresco", font=F_HEAD)
 ws.merge_cells(f"F{rr}:G{rr}")
-cell(ws, f"F{rr}", f"=G{R_LAST}", F_HEAD, FILL_HEAD, G, RIGHT)
+cell(ws, f"F{rr}", f"=H{R_LAST}", F_HEAD, FILL_HEAD, G, RIGHT)
 ws[f"G{rr}"].border = BOX
 
 rr += 2
 ws.merge_cells(f"B{rr}:G{rr + 1}")
 cell(ws, f"B{rr}",
      f'="Con la riserva di "&F{R_RIS}&" g, domani potrai impastare al massimo circa "&'
-     f'MAX(0,ROUNDDOWN(F{R_RIS}*Impostazioni!$E$9/(1+F{R_MARG})-F{R_RIS},0))&'
+     f'MAX(0,ROUNDDOWN(F{R_RIS}*Impostazioni!$F$9/(1+F{R_MARG})-F{R_RIS},0))&'
      f'" g di pasta madre (tenendo di nuovo la stessa riserva). Se domani ti serve di più, aumenta la riserva."',
      F_NOTE, align=LEFT, border=False)
 ws.row_dimensions[rr].height = 20
@@ -298,7 +304,7 @@ section(st, 4, "1.  COSA HAI")
 for rr, txt, val, fmt in [
     (5, "Pasta madre che rinfresco al 1° rinfresco (g)", 158, G),
     (6, "Riserva da tenere per domani (g)", 300, G),
-    (7, "Margine di sicurezza", 0.03, PCT),
+    (7, "Margine finale", 0.03, PCT),
 ]:
     label(st, rr, txt)
     st.merge_cells(f"F{rr}:G{rr}")
@@ -312,9 +318,9 @@ L = rinfreschi_table(st, 10, "F5")
 
 section(st, L + 2, "3.  RISULTATO")
 res = [
-    ("Totale ottenuto al 3° rinfresco", f"=G{L}", F_HEAD),
+    ("Totale ottenuto al 3° rinfresco", f"=H{L}", F_HEAD),
     ("Riserva per domani", "=F6", F_NORM),
-    ("Avanzo di sicurezza", f"=G{L}-F6-F{L + 6}", F_NORM),
+    ("Avanzo di sicurezza", f"=H{L}-F6-F{L + 6}", F_NORM),
 ]
 for k, (txt, f, fnt) in enumerate(res):
     rr = L + 3 + k
@@ -329,14 +335,48 @@ for col in "CDE":
     st[f"{col}{rr}"].border = BOX
     st[f"{col}{rr}"].fill = FILL_BIG
 st.merge_cells(f"F{rr}:G{rr}")
-cell(st, f"F{rr}", f"=MAX(0,ROUNDDOWN(G{L}/(1+F7)-F6,0))", F_BIG, FILL_BIG, G, RIGHT)
+cell(st, f"F{rr}", f"=MAX(0,ROUNDDOWN(H{L}/(1+F7)-F6,0))", F_BIG, FILL_BIG, G, RIGHT)
 st[f"G{rr}"].border = BOX
 st.row_dimensions[rr].height = 36
 st.merge_cells(f"B{rr + 1}:G{rr + 1}")
 cell(st, f"B{rr + 1}",
-     f'=IF(G{L}/(1+F7)<F6,"ATTENZIONE: non basta nemmeno per la riserva di domani.","")',
+     f'=IF(H{L}/(1+F7)<F6,"ATTENZIONE: non basta nemmeno per la riserva di domani.","")',
      F_HEAD, align=LEFT, border=False)
 protect(st)
+
+# ---------------------------------------------------------------- Calcoli (nascosto)
+# Partenza = ROUNDUP(obiettivo / moltiplicatore), poi +1 g finché l'ultimo rinfresco arriva all'obiettivo:
+# con lo scarto (tolto e arrotondato per eccesso) possono mancare un paio di grammi. Si provano 4 candidati.
+calc = wb.create_sheet("Calcoli")
+calc.sheet_state = "hidden"
+calc["B1"] = "Calcoli di servizio per la pasta madre di partenza (foglio nascosto, non modificare)"
+calc["B2"] = "Obiettivo"
+calc["C2"] = f"=Rinfreschi!F{R_TARGET}"
+calc["B3"] = "Partenza base"
+calc["C3"] = "=IF(Impostazioni!$F$9>0,ROUNDUP(C2/Impostazioni!$F$9,0),0)"
+for k in range(4):
+    r = 5 + k
+    calc[f"B{r}"] = f"Candidato +{k}"
+    calc[f"C{r}"] = f"=C3+{k}"
+    prev = f"C{r}"
+    col = 4  # D
+    for j in range(3):
+        s_ = 5 + j
+        L = lambda c: chr(64 + c)
+        presa, scarto, usata, farina, acqua, tot = (L(col + n) for n in range(6))
+        calc[f"{presa}{r}"] = f"={prev}"
+        calc[f"{scarto}{r}"] = f"=MIN({presa}{r},ROUNDUP({presa}{r}*Impostazioni!$E${s_},0))"
+        calc[f"{usata}{r}"] = f"={presa}{r}-{scarto}{r}"
+        calc[f"{farina}{r}"] = f"=ROUNDUP({usata}{r}*Impostazioni!$C${s_}/100,0)"
+        calc[f"{acqua}{r}"] = f"=ROUNDUP({farina}{r}*Impostazioni!$D${s_},0)"
+        calc[f"{tot}{r}"] = f"={usata}{r}+{farina}{r}+{acqua}{r}"
+        prev = f"{tot}{r}"
+        col += 6
+    calc[f"{chr(64 + col)}{r}"] = f"={prev}"  # totale finale del candidato
+FIN = chr(64 + col)
+calc["B11"] = "Partenza scelta"
+calc["C11"] = f"=IF({FIN}5>=C2,C5,IF({FIN}6>=C2,C6,IF({FIN}7>=C2,C7,C8)))"
+protect(calc)
 
 wb.active = 0
 wb.calculation.fullCalcOnLoad = True

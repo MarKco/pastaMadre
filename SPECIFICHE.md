@@ -156,11 +156,12 @@ Tre fogli, nell'ordine:
    1. *Impasti di oggi*: 12 righe "Impasto" (testo) + "Pasta madre (g)" → Totale
    2. *Riserva e sicurezza*: riserva (300 g), margine (3%), pasta che ho adesso (facoltativo)
    3. *Risultato*: obiettivo al 3°, **PASTA MADRE DA RINFRESCARE AL 1° RINFRESCO** (grande, evidenziato), messaggio di controllo
-   4. *I tre rinfreschi: cosa pesare*: tabella Rinfresco | Pasta madre | Farina | Acqua | Acqua % | Totale ottenuto
+   4. *I tre rinfreschi: cosa pesare*: tabella Rinfresco | Prendi | Togli: scarto | Rinfresca | Farina | Acqua | Totale ottenuto
    5. *Dopo il 3° rinfresco: dividi così*: per gli impasti / riserva per domani / avanzo di sicurezza / totale
    6. Frase sulla capacità di domani
 2. **Quanta ne avrò** (calcolo inverso): input → tabella rinfreschi → risultato con "PASTA MADRE DISPONIBILE PER GLI IMPASTI"
-3. **Impostazioni**: tabella dei parametri (§3.1) + moltiplicatori + spiegazione
+3. **Impostazioni**: tabella dei parametri (§3.1, più lo scarto di §7.7) + moltiplicatori + spiegazione
+4. **Calcoli** (nascosto): candidati per la pasta madre di partenza con lo scarto
 
 La guida per chi usa il foglio è in `GUIDA.md` (parte 2), da aggiornare se cambia il layout.
 
@@ -294,7 +295,10 @@ margine per ogni rinfresco, non solo uno globale.
   eccesso possono mancare un paio di grammi). Con scarto 0 i risultati sono identici a prima e al foglio di calcolo.
 - Il margine globale resta come **margine finale** (pasta che resta nella ciotola dopo l'ultimo rinfresco).
 - Esempio: 100 g, 5% a ogni rinfresco → 100−5=95 +86+31 = 212 → 212−11=201 +181+73 = 455 → 455−23=432 +389+156 = 977.
-- Il foglio di calcolo non ha lo scarto per rinfresco.
+- Anche il foglio di calcolo ha lo scarto: colonna "Scarto prima del rinfresco" in Impostazioni (di base 0%), tabella dei
+  rinfreschi con Prendi / Togli: scarto / Rinfresca / Farina / Acqua / Totale. La partenza viene dal foglio nascosto
+  "Calcoli", che prova ⌈obiettivo/M⌉ e i tre grammi successivi e sceglie il primo che basta (stessi risultati del sito,
+  verificati: 160 g senza scarto, 182 g con 5% e margine 0, inverso 100 g → 977 g).
 
 ### 7.8 Notifiche sugli iscritti (2026-12-07)
 

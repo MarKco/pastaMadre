@@ -131,8 +131,6 @@ In **Impostazioni** scegli il tuo modo di rinfrescare:
 Le impostazioni valgono da oggi in poi: lo storico tiene quelle usate ogni giorno. *Torna ai valori di base* rimette
 3 rinfreschi con acqua al 35%, 40% e 40% e nessuno scarto. Se usi lo scarto, puoi abbassare il margine finale.
 
-Lo scarto per rinfresco c'è solo nel sito: il foglio di calcolo ha un unico margine finale.
-
 ![Impostazioni](docs/screenshot/impostazioni.png)
 
 **Tema scuro**: comodo la sera o in una cucina poco illuminata.
@@ -227,8 +225,8 @@ Puoi usare fino a 12 righe. Le righe vuote non contano. Sotto vedi il **totale**
 Nella sezione **2. Riserva e sicurezza**:
 
 - **Riserva da tenere per domani**: già impostata a 300 g. Cambiala se domani ti serve di più o di meno.
-- **Margine di sicurezza**: già impostato al 3%. Serve a coprire la pasta che resta attaccata alla ciotola
-  e il piccolo calo di peso. Se non lo vuoi, scrivi `0`.
+- **Margine finale**: già impostato al 3%. Serve a coprire la pasta che resta attaccata alla ciotola dopo l'ultimo
+  rinfresco. Se non lo vuoi, scrivi `0`. Lo scarto di ogni rinfresco si imposta nel foglio "Impostazioni".
 - **Pasta madre che ho adesso**: è facoltativa. Se pesi la riserva di ieri e scrivi qui il peso,
   il foglio ti dice se basta.
 
@@ -249,13 +247,14 @@ Subito sotto, se hai scritto quanta pasta madre hai adesso, compare uno di quest
 
 La sezione **4. I tre rinfreschi** ti dice cosa pesare a ogni rinfresco:
 
-| Rinfresco | Pasta madre | Farina | Acqua | Totale ottenuto |
-|---|---|---|---|---|
-| 1° | quella di partenza | da pesare | da pesare | quanta ne avrai |
-| 2° | **tutta** quella del 1° | da pesare | da pesare | quanta ne avrai |
-| 3° | **tutta** quella del 2° | da pesare | da pesare | quanta ne avrai |
+| Rinfresco | Prendi | Togli: scarto | Rinfresca | Farina | Acqua | Totale ottenuto |
+|---|---|---|---|---|---|---|
+| 1° | quella di partenza | da togliere | quella che resta | da pesare | da pesare | quanta ne avrai |
+| 2° | **tutta** quella del 1° | da togliere | quella che resta | da pesare | da pesare | quanta ne avrai |
+| 3° | **tutta** quella del 2° | da togliere | quella che resta | da pesare | da pesare | quanta ne avrai |
 
-A ogni rinfresco si usa **tutta** la pasta madre ottenuta da quello prima.
+A ogni rinfresco si prende **tutta** la pasta madre ottenuta da quello prima, si toglie lo scarto (se l'hai impostato)
+e si rinfresca quello che resta. Senza scarto, "Prendi" e "Rinfresca" sono uguali.
 
 #### Passo 5: dividi la pasta madre dopo il 3° rinfresco
 
@@ -303,11 +302,15 @@ puoi usare **1.447 g** per gli impasti.
 
 Qui ci sono le proporzioni dei tre rinfreschi:
 
-| Rinfresco | Farina ogni 100 g di pasta madre | Acqua (sulla farina) |
-|---|---|---|
-| 1° | 90 g | 35% |
-| 2° | 90 g | 40% |
-| 3° | 90 g | 40% |
+| Rinfresco | Farina ogni 100 g di pasta madre | Acqua (sulla farina) | Scarto prima del rinfresco |
+|---|---|---|---|
+| 1° | 90 g | 35% | 0% |
+| 2° | 90 g | 40% | 0% |
+| 3° | 90 g | 40% | 0% |
+
+Lo **scarto** è la parte di pasta madre che si perde prima di ogni rinfresco: quella che resta nell'acqua, o la parte
+secca in alto. Il foglio la toglie prima di aggiungere farina e acqua e aumenta la pasta madre di partenza. Se usi lo
+scarto, abbassa il margine finale nel foglio "Rinfreschi", altrimenti la perdita viene contata due volte.
 
 Cambiale solo se cambi il tuo modo di rinfrescare. Il resto del file si adatta da solo.
 
