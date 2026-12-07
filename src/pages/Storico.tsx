@@ -32,7 +32,7 @@ export function Storico() {
             <Link key={gg.data} to={`/storico/${gg.data}`} className="voce-storico">
               <Calendario data={gg.data} />
               <div className="dettagli">
-                <strong>{gg.data === oggi() ? "Oggi" : dataLeggibile(gg.data)}</strong>
+                <strong>{gg.data === oggi() ? "Oggi" : dataLeggibile(gg.data, gg.data.slice(0, 4) !== oggi().slice(0, 4))}</strong>
                 <span>
                   {gg.riepilogo.numeroImpasti === 0
                     ? "Nessun impasto"

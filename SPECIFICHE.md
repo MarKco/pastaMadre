@@ -162,6 +162,8 @@ Tre fogli, nell'ordine:
 2. **Quanta ne avrò** (calcolo inverso): input → tabella rinfreschi → risultato con "PASTA MADRE DISPONIBILE PER GLI IMPASTI"
 3. **Impostazioni**: tabella dei parametri (§3.1) + moltiplicatori + spiegazione
 
+La guida per chi usa il foglio è in `GUIDA.md` (parte 2), da aggiornare se cambia il layout.
+
 Stile: font Arial; titoli marrone `#7A4A12`; barre di sezione `#A0692B` con testo bianco; intestazioni `#F3E3CC`;
 caselle da compilare sfondo `#FFF2A8` testo blu `#0000FF`; risultato principale sfondo `#FBE9D0`; griglia nascosta.
 Grammi formattati `1.234 g`, percentuali `35%`.
@@ -183,7 +185,7 @@ Indicazioni per un'eventuale app o sito:
 | `Pasta_Madre_Rinfreschi.ods` | Stesso file in formato ODF (LibreOffice, ONLYOFFICE) |
 | `genera_excel.py` | Genera il `.xlsx` (openpyxl). **Fonte di verità del layout** |
 | `xlsx_to_ods.py` | Converte il `.xlsx` in `.ods` scrivendo direttamente l'ODF (nessun LibreOffice necessario). Traduce le formule in OpenFormula e inserisce i valori pre-calcolati con la libreria `formulas` |
-| `GUIDA_USO.md` | Guida passo passo per l'utente finale (linguaggio semplice). Da aggiornare se cambia il layout |
+
 
 Rigenerare (dalla cartella `foglio-di-calcolo/`):
 ```bash
@@ -254,3 +256,11 @@ salvataggio sempre visibile: "Salvato", "Salvataggio…", "Senza rete: salvato q
 - App Check con reCAPTCHA v3: già previsto nel codice; si attiva impostando il secret `VITE_RECAPTCHA_SITE_KEY` e
   registrando il sito in Firebase App Check.
 - Nessuna fatturazione sul progetto: oltre le quote gratuite il servizio si ferma, non addebita.
+
+### 7.5 Tema "salvia" (scelto il 2026-12-07)
+
+Colori naturali e pastello. Chiaro: sfondo `#f6f5ef`, superfici bianche, testo `#26302a`, salvia `#6f9a7e` / scuro
+`#3f6b50` / tenue `#e3eee3`, accento terracotta `#e09a7b` (stelle dei preferiti, riserva). Scuro: sfondo `#121815`,
+superfici `#1b2420`, salvia chiara `#8fbf9f`. Titoli in Fraunces, testo in Nunito Sans. Icona: barattolo con pasta madre
+che sborda ed elastico terracotta su fondo salvia. Screenshot aggiornati in `docs/screenshot/` (rigenerati con lo script
+di prova sugli emulatori).

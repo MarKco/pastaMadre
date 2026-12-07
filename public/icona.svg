@@ -4,9 +4,9 @@
     <clipPath id="vetro"><rect x="140" y="204" width="232" height="232" rx="52"/></clipPath>
   </defs>
   <g clip-path="url(#sfondo)">
-    <rect width="512" height="512" fill="#A0692B"/>
-    <circle cx="430" cy="70" r="150" fill="#B98243" opacity=".6"/>
-    <circle cx="60" cy="480" r="120" fill="#8E5A21" opacity=".5"/>
+    <rect width="512" height="512" fill="#6F9A7E"/>
+    <circle cx="430" cy="70" r="150" fill="#8DB49A" opacity=".6"/>
+    <circle cx="60" cy="480" r="120" fill="#5B8669" opacity=".5"/>
   </g>
   <!-- vetro -->
   <rect x="140" y="204" width="232" height="232" rx="52" fill="#FBF6EE"/>
@@ -20,15 +20,15 @@
     <circle cx="250" cy="274" r="7" fill="#DDB46C"/>
   </g>
   <!-- elastico segna-livello -->
-  <rect x="134" y="282" width="244" height="16" rx="8" fill="#D9573A"/>
+  <rect x="134" y="282" width="244" height="16" rx="8" fill="#E0896A"/>
   <!-- collo del barattolo -->
-  <rect x="164" y="170" width="184" height="44" rx="14" fill="#E9DCC8"/>
+  <rect x="164" y="170" width="184" height="44" rx="14" fill="#E4ECE2"/>
   <!-- impasto che sborda dal collo -->
   <path d="M150 196 C134 168 158 138 190 144 C196 112 232 94 262 106 C288 88 330 100 338 132 C370 132 384 166 364 190 C372 204 360 214 346 210 L166 210 C150 214 140 204 150 196 Z" fill="#F6E2B6"/>
   <circle cx="232" cy="160" r="8" fill="#E8C98E"/>
   <circle cx="294" cy="148" r="6" fill="#E8C98E"/>
   <circle cx="318" cy="182" r="5" fill="#E8C98E"/>
   <!-- contorni -->
-  <rect x="140" y="204" width="232" height="232" rx="52" fill="none" stroke="#6E420F" stroke-width="12"/>
+  <rect x="140" y="204" width="232" height="232" rx="52" fill="none" stroke="#2F5240" stroke-width="12"/>
   <path d="M182 246 L182 392" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" opacity=".55"/>
 </svg>

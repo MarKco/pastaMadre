@@ -1,21 +1,45 @@
-# Pasta Madre: calcolo dei rinfreschi
+<p align="center">
+  <img src="public/icona.svg" alt="Icona di Pasta Madre" width="128" height="128">
+</p>
 
-> *Quanta pasta madre devo mettere nel 1° rinfresco perché, dopo l'ultimo, ne abbia abbastanza per tutti gli impasti
-> di oggi più la riserva per domani?*
+<h1 align="center">Pasta Madre</h1>
+
+<p align="center">
+  <strong>Sempre la pasta madre giusta, al grammo.</strong><br>
+  Quanta pasta madre mettere nel primo rinfresco per avere abbastanza per gli impasti di oggi <em>e</em> la riserva di domani.
+</p>
+
+<p align="center">
+  <a href="https://markco.github.io/pastaMadre/"><strong>Apri il sito →</strong></a>
+  &nbsp;·&nbsp; <a href="GUIDA.md">Guida all'uso</a>
+  &nbsp;·&nbsp; <a href="SPECIFICHE.md">Specifiche</a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshot/oggi.png" alt="La pagina Oggi su computer" width="760">
+</p>
+
+<p align="center">
+  <img src="docs/screenshot/telefono-oggi.png" alt="Oggi, su telefono" width="200">
+  <img src="docs/screenshot/telefono-cucina.png" alt="Modalità cucina" width="200">
+  <img src="docs/screenshot/telefono-storico.png" alt="Storico" width="200">
+  <img src="docs/screenshot/telefono-oggi-scuro.png" alt="Tema scuro" width="200">
+</p>
+
+---
 
 Pensato per chiunque faccia lievitati con la pasta madre (panettoni, colombe, pane…), la rinfreschi più volte al giorno,
 impasti con il risultato dell'ultimo rinfresco e ne tenga una parte come riserva per ricominciare il giorno dopo.
-
-**Sito: https://markco.github.io/pastaMadre/**
 
 Il progetto ha due forme, con le stesse regole di calcolo:
 
 | | Cosa | Dove |
 |---|---|---|
-| **Sito** | Account personale, salvataggio automatico, storico, preferiti, modalità cucina, app installabile, funziona senza rete | `src/` |
+| **Sito** | Account personale, salvataggio automatico, storico, preferiti, modalità cucina, app installabile, funziona senza rete | [markco.github.io/pastaMadre](https://markco.github.io/pastaMadre/) · codice in `src/` |
 | **Foglio di calcolo** | Excel (`.xlsx`) e LibreOffice/ONLYOFFICE (`.ods`), 3 rinfreschi, nessun account | [`foglio-di-calcolo/`](foglio-di-calcolo/) |
 
-Regole, decisioni e casi di prova: **[SPECIFICHE.md](SPECIFICHE.md)** (fonte di verità per ogni nuova versione).
+- Come si usa, passo passo e con le immagini: **[GUIDA.md](GUIDA.md)**.
+- Regole, decisioni e casi di prova: **[SPECIFICHE.md](SPECIFICHE.md)**, la fonte di verità per ogni nuova versione.
 
 ---
 
@@ -38,6 +62,11 @@ Esempio: 1.450 g di impasti, 300 g di riserva e margine del 3% → **160 g** di 
 ## Il sito
 
 ### Funzioni
+
+<p>
+  <img src="docs/screenshot/telefono-cucina-fine.png" alt="Modalità cucina, ultimo passo" width="220" align="right">
+</p>
+
 - **Oggi**: impasti del giorno (con i preferiti a portata di tocco), riserva, margine, "pasta madre che ho adesso".
   Il risultato si aggiorna mentre scrivi e **si salva da solo**.
 - **Riserva concatenata**: la giornata nuova compila "ho adesso" con la riserva dell'ultima giornata salvata.
@@ -48,6 +77,12 @@ Esempio: 1.450 g di impasti, 300 g di riserva e margine del 3% → **160 g** di 
   download del foglio di calcolo, eliminazione dell'account con tutti i dati.
 - **App installabile (PWA)** e funzionamento senza rete (cache persistente di Firestore).
 - Accesso con **email e password** o con **Google**. Pagina privacy.
+
+<br clear="right">
+
+| Storico | Impostazioni |
+|---|---|
+| ![Una giornata passata](docs/screenshot/giornata-passata.png) | ![Impostazioni](docs/screenshot/impostazioni.png) |
 
 ### Tecnologia
 React 18 + TypeScript + Vite · Firebase Authentication + Firestore · vite-plugin-pwa · Vitest ·
@@ -64,6 +99,8 @@ src/
 └── pages/             Oggi, Cucina, Contrario, Storico, Preferiti, Impostazioni, Accedi, Privacy, Guida
 tests/                 test del calcolo (casi di SPECIFICHE §4) e delle regole Firestore
 firestore.rules        ogni utente legge e scrive solo i propri dati
+public/                icona (SVG + PNG per l'app installabile)
+docs/screenshot/       immagini di README e guida
 ```
 
 ### Sviluppo in locale
@@ -108,8 +145,7 @@ La protezione dei dati sta in:
 
 ## Il foglio di calcolo
 
-Vedi [`foglio-di-calcolo/`](foglio-di-calcolo/): file pronti, [guida all'uso](foglio-di-calcolo/GUIDA_USO.md) e
-generatori Python.
+Vedi [`foglio-di-calcolo/`](foglio-di-calcolo/): file pronti e generatori Python. Come si usa: [GUIDA.md, parte 2](GUIDA.md#parte-2-il-foglio-di-calcolo).
 
 ```bash
 cd foglio-di-calcolo

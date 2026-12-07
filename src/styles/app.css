@@ -1,24 +1,24 @@
 /* ============================================================ token */
 :root {
-  --bg: #fbf6ee;
-  --bg-2: #f6ecdd;
+  --bg: #f6f5ef;
+  --bg-2: #eef0e6;
   --surface: #ffffff;
-  --surface-2: #f8efe2;
-  --text: #2e2116;
-  --muted: #7a6654;
-  --line: #eadfcd;
-  --brand: #a0692b;
-  --brand-strong: #7a4a12;
-  --brand-soft: #f3e3cc;
+  --surface-2: #f0f3ea;
+  --text: #26302a;
+  --muted: #6b7a70;
+  --line: #e1e6da;
+  --brand: #6f9a7e;
+  --brand-strong: #3f6b50;
+  --brand-soft: #e3eee3;
   --on-brand: #ffffff;
-  --accent: #d98e3a;
-  --input: #fff8e4;
-  --input-line: #e9cf8c;
-  --ok: #3d7a4c;
-  --ok-soft: #e3f1e5;
-  --warn: #b1452c;
-  --warn-soft: #fbe5dd;
-  --shadow: 0 1px 2px rgb(74 46 18 / 6%), 0 6px 24px rgb(74 46 18 / 8%);
+  --accent: #e09a7b;
+  --input: #f7f9f2;
+  --input-line: #c9d9c4;
+  --ok: #3f7d57;
+  --ok-soft: #e2f1e6;
+  --warn: #b5523b;
+  --warn-soft: #f9e4dc;
+  --shadow: 0 1px 2px rgb(38 48 42 / 5%), 0 6px 24px rgb(38 48 42 / 7%);
   --radius: 18px;
   --radius-s: 12px;
   --font-title: "Fraunces", Georgia, "Times New Roman", serif;
@@ -29,48 +29,48 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #18120d;
-    --bg-2: #1f1711;
-    --surface: #251c15;
-    --surface-2: #2e231a;
-    --text: #f4e8d8;
-    --muted: #bba791;
-    --line: #3b2e23;
-    --brand: #d9a066;
-    --brand-strong: #f0c08a;
-    --brand-soft: #3a2b1d;
-    --on-brand: #23180f;
-    --accent: #e6a35a;
-    --input: #2f2418;
-    --input-line: #6b5130;
-    --ok: #7cc28d;
-    --ok-soft: #1f3324;
-    --warn: #f08a6d;
-    --warn-soft: #3d221a;
+    --bg: #121815;
+    --bg-2: #18201b;
+    --surface: #1b2420;
+    --surface-2: #232e28;
+    --text: #e7eee8;
+    --muted: #a2b3a8;
+    --line: #2f3b34;
+    --brand: #8fbf9f;
+    --brand-strong: #b8dcc4;
+    --brand-soft: #26372e;
+    --on-brand: #10201a;
+    --accent: #eaa98b;
+    --input: #1f2a24;
+    --input-line: #3e5447;
+    --ok: #86c79b;
+    --ok-soft: #1c3326;
+    --warn: #f0907a;
+    --warn-soft: #3a231c;
     --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 28px rgb(0 0 0 / 35%);
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #18120d;
-  --bg-2: #1f1711;
-  --surface: #251c15;
-  --surface-2: #2e231a;
-  --text: #f4e8d8;
-  --muted: #bba791;
-  --line: #3b2e23;
-  --brand: #d9a066;
-  --brand-strong: #f0c08a;
-  --brand-soft: #3a2b1d;
-  --on-brand: #23180f;
-  --accent: #e6a35a;
-  --input: #2f2418;
-  --input-line: #6b5130;
-  --ok: #7cc28d;
-  --ok-soft: #1f3324;
-  --warn: #f08a6d;
-  --warn-soft: #3d221a;
+  --bg: #121815;
+  --bg-2: #18201b;
+  --surface: #1b2420;
+  --surface-2: #232e28;
+  --text: #e7eee8;
+  --muted: #a2b3a8;
+  --line: #2f3b34;
+  --brand: #8fbf9f;
+  --brand-strong: #b8dcc4;
+  --brand-soft: #26372e;
+  --on-brand: #10201a;
+  --accent: #eaa98b;
+  --input: #1f2a24;
+  --input-line: #3e5447;
+  --ok: #86c79b;
+  --ok-soft: #1c3326;
+  --warn: #f0907a;
+  --warn-soft: #3a231c;
   --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 28px rgb(0 0 0 / 35%);
   color-scheme: dark;
 }
@@ -508,13 +508,23 @@ select {
 }
 .riga-impasto {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 130px 40px;
+  grid-template-columns: minmax(0, 1fr) 130px auto;
   gap: 8px;
   align-items: center;
 }
 @media (max-width: 420px) {
   .riga-impasto {
-    grid-template-columns: minmax(0, 1fr) 112px 40px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--line);
+  }
+  .riga-impasto > .input {
+    grid-column: 1 / -1;
+  }
+  .riga-impasto:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
   }
 }
 .totale-riga {
