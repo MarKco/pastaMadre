@@ -1,0 +1,17 @@
+# Aggiornamenti automatici: le correzioni di sicurezza delle dipendenze npm arrivano da sole (impostazione del
+# repository); qui teniamo aggiornate anche le azioni di GitHub e, una volta al mese, le dipendenze npm.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      dipendenze:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]

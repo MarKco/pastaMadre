@@ -1,6 +1,6 @@
 import { ArrowLeft, CalendarDays, Copy, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router";
 import { Caricamento, Calendario, Divisione, ElencoRinfreschi, g, pct, numero } from "../components/ui";
 import { useAuth } from "../lib/auth";
 import { calcolaDiretto } from "../lib/calcolo";

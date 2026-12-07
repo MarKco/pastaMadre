@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ReactNode } from "react";
-import { HashRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { HashRouter, Navigate, Route, Routes, useLocation } from "react-router";
 import { Layout } from "./components/Layout";
 import { Aggiornamento } from "./components/Aggiornamento";
 import { Caricamento } from "./components/ui";
@@ -34,7 +34,7 @@ function Pubblica({ children }: { children: ReactNode }) {
 export default function App() {
   return (
     <AuthProvider>
-      <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <HashRouter>
         <Suspense fallback={<Caricamento />}>
           <Routes>
             <Route path="/accedi" element={<Pubblica><Accedi /></Pubblica>} />

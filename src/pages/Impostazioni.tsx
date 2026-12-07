@@ -1,6 +1,6 @@
 import { Download, LogOut, Minus, Monitor, Moon, Plus, RotateCcw, Sun, Trash2, UserRound, Wheat } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { Avviso, Caricamento, InputGrammi, InputPercentuale } from "../components/ui";
 import { eliminaAccount, esci, messaggioErrore, riconferma, useAuth, usaPassword } from "../lib/auth";
 import { MAX_RINFRESCHI, MIN_RINFRESCHI, RINFRESCO_NUOVO, moltiplicatoreTotale } from "../lib/calcolo";

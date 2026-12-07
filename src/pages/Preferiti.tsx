@@ -1,6 +1,6 @@
 import { ArrowLeft, Plus, Star, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { Caricamento, InputGrammi } from "../components/ui";
 import { useAuth } from "../lib/auth";
 import { eliminaPreferito, nuovoId, salvaPreferito, type Preferito } from "../lib/dati";

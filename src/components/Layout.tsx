@@ -1,6 +1,6 @@
 import { ArrowLeftRight, CalendarDays, Settings, Wheat } from "lucide-react";
 import type { ReactNode } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router";
 import { StatoSalvataggio } from "./ui";
 
 const VOCI = [

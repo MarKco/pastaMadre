@@ -1,6 +1,7 @@
 import { AlertTriangle, CheckCircle2, CloudOff, Loader2, Check, Info } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import type { RigaRinfresco } from "../lib/calcolo";
+import { limiteRaggiunto, maxScrittureGiorno } from "../lib/dati";
 import { useStatoSalvataggio } from "../lib/hooks";
 
 const FORMATO = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0, useGrouping: "always" } as unknown as Intl.NumberFormatOptions);
@@ -182,7 +183,11 @@ export function StatoSalvataggio() {
       </span>
     );
   if (s === "errore")
-    return (
+    return limiteRaggiunto() ? (
+      <span className="salvataggio errore" aria-live="polite" title={`Hai fatto ${maxScrittureGiorno()} salvataggi oggi: si riprende domani`}>
+        <AlertTriangle size={15} /> Limite di oggi raggiunto
+      </span>
+    ) : (
       <span className="salvataggio errore" aria-live="polite">
         <AlertTriangle size={15} /> Non salvato
       </span>

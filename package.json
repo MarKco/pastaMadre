@@ -10,7 +10,8 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:regole": "firebase emulators:exec --only firestore --project demo-pastamadre \"vitest run --config vitest.regole.config.ts\""
+    "test:regole": "firebase emulators:exec --only firestore --project demo-pastamadre \"vitest run --config vitest.regole.config.ts\"",
+    "emulatori:dati": "node scripts/dati-emulatore.mjs"
   },
   "dependencies": {
     "@fontsource/fraunces": "5.1.0",
@@ -19,7 +20,7 @@
     "lucide-react": "0.460.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "react-router-dom": "6.28.0"
+    "react-router": "7.18.6"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "4.0.1",

@@ -1,11 +1,11 @@
 import { ChefHat, Link2, Plus, Scale, Sparkles, Star, Trash2, Wheat } from "lucide-react";
 import { useEffect, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { Avviso, Caricamento, Divisione, ElencoRinfreschi, InputGrammi, InputPercentuale, g, numero } from "../components/ui";
 import { useAuth } from "../lib/auth";
 import { calcolaDiretto } from "../lib/calcolo";
-import { dataLeggibile, nuovoId, oggi, salvaPreferito, eliminaPreferito } from "../lib/dati";
-import { traccia, useGiornata, useImpostazioni, usePreferiti } from "../lib/hooks";
+import { dataLeggibile, eliminaPreferito, limiteRaggiunto, maxScrittureGiorno, nuovoId, oggi, salvaPreferito } from "../lib/dati";
+import { traccia, useGiornata, useImpostazioni, usePreferiti, useStatoSalvataggio } from "../lib/hooks";
 
 export default function Oggi() {
   const uid = useAuth().utente!.uid;
@@ -13,6 +13,7 @@ export default function Oggi() {
   const { impostazioni, pronte } = useImpostazioni(uid);
   const { giornata, aggiorna } = useGiornata(uid, data, impostazioni, pronte, true);
   const preferiti = usePreferiti(uid);
+  const statoSalvataggio = useStatoSalvataggio();
 
   // oggi i rinfreschi seguono sempre le impostazioni attuali
   const parametri = impostazioni.rinfreschi;
@@ -44,6 +45,15 @@ export default function Oggi() {
           <ChefHat size={18} /> Modalità cucina
         </Link>
       </div>
+
+      {statoSalvataggio === "errore" && limiteRaggiunto() && (
+        <div style={{ marginBottom: 20 }}>
+          <Avviso tipo="attenzione">
+            Oggi hai già fatto {maxScrittureGiorno()} salvataggi, il massimo giornaliero: puoi continuare a fare i calcoli,
+            ma le modifiche non vengono salvate fino a domani.
+          </Avviso>
+        </div>
+      )}
 
       <div className="griglia">
         <div className="colonna">

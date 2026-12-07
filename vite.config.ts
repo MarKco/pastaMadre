@@ -1,7 +1,8 @@
 import react from "@vitejs/plugin-react";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 // I fogli di calcolo stanno in foglio-di-calcolo/: li serviamo come download senza duplicarli nel repository.
@@ -30,12 +31,45 @@ function fogliDiCalcolo(): Plugin {
   };
 }
 
-export default defineConfig({
+/**
+ * Content-Security-Policy, solo nella build di produzione (GitHub Pages non permette header: va in un <meta>).
+ * Il browser carica script, connessioni e frame solo dal sito e dai servizi Firebase/Google che servono davvero.
+ */
+function sicurezza(authDomain: string | undefined): Plugin {
+  return {
+    name: "content-security-policy",
+    apply: "build",
+    enforce: "post",
+    transformIndexHtml(html) {
+      const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
+        (m) => `'sha256-${createHash("sha256").update(m[1]).digest("base64")}'`,
+      );
+      const politica = [
+        "default-src 'self'",
+        `script-src 'self' ${inline.join(" ")} https://apis.google.com`,
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data: https://*.googleusercontent.com",
+        "font-src 'self' data:",
+        "connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseinstallations.googleapis.com https://www.googleapis.com https://apis.google.com https://content-firebaseappcheck.googleapis.com",
+        `frame-src ${authDomain ? `https://${authDomain}` : ""} https://accounts.google.com https://apis.google.com`,
+        "worker-src 'self'",
+        "manifest-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+      ].join("; ");
+      return html.replace("<head>", `<head>\n    <meta http-equiv="Content-Security-Policy" content="${politica}" />`);
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => ({
   // GitHub Pages: https://markco.github.io/pastaMadre/
   base: "/pastaMadre/",
   plugins: [
     react(),
     fogliDiCalcolo(),
+    sicurezza({ ...process.env, ...loadEnv(mode, process.cwd(), "VITE_") }.VITE_FIREBASE_AUTH_DOMAIN),
     VitePWA({
       // "prompt": niente ricarica automatica mentre si scrive, si mostra un avviso "Aggiorna"
       registerType: "prompt",
@@ -70,7 +104,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           firebase: ["firebase/app", "firebase/auth", "firebase/firestore", "firebase/app-check"],
-          react: ["react", "react-dom", "react-router-dom"],
+          react: ["react", "react-dom", "react-router"],
         },
       },
     },
@@ -79,4 +113,4 @@ export default defineConfig({
     include: ["tests/**/*.test.ts"],
     exclude: ["tests/regole/**"],
   },
-});
+}));

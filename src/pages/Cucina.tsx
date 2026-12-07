@@ -1,6 +1,6 @@
 import { ArrowLeft, Check, PartyPopper, RotateCcw } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { Caricamento, Divisione, g, pct } from "../components/ui";
 import { useAuth } from "../lib/auth";
 import { calcolaDiretto } from "../lib/calcolo";

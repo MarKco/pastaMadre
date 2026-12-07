@@ -1,13 +1,13 @@
 import { CalendarDays, ChefHat, Link2, Smartphone } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "react-router";
 import { accediConEmail, accediConGoogle, messaggioErrore, recuperaPassword, registrati, useAuth } from "../lib/auth";
 import { configurato } from "../lib/firebase";
 
 type Modo = "accedi" | "registrati" | "recupera";
 
 export default function Accedi() {
-  const { utente } = useAuth();
+  const { utente, avviso } = useAuth();
   const [modo, setModo] = useState<Modo>("accedi");
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
@@ -81,6 +81,7 @@ export default function Accedi() {
 
       <section className="scheda">
         <h2>{modo === "accedi" ? "Bentornato" : modo === "registrati" ? "Crea il tuo account" : "Password dimenticata"}</h2>
+        {avviso && <div className="messaggio-errore" role="alert" style={{ marginBottom: 12 }}>{avviso}</div>}
         {!configurato && (
           <p className="messaggio-errore">Il sito non è ancora collegato al database (manca la configurazione Firebase).</p>
         )}

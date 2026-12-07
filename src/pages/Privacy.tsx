@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { emailContatto } from "../lib/firebase";
 
 export default function Privacy() {

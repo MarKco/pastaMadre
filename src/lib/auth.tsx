@@ -15,21 +15,93 @@ import {
   updateProfile,
   type User,
 } from "firebase/auth";
+import { clearIndexedDbPersistence, getDoc, onSnapshot, terminate } from "firebase/firestore";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { eliminaTuttiIDati } from "./dati";
-import { auth } from "./firebase";
+import {
+  assicuraIscrizione,
+  eliminaTuttiIDati,
+  impostaLimiti,
+  impostaUso,
+  refLimiti,
+  refUtente,
+  type Limiti,
+  type Uso,
+} from "./dati";
+import { auth, db } from "./firebase";
 
 interface StatoAuth {
   utente: User | null;
   caricamento: boolean;
+  /** messaggio da mostrare nella pagina di accesso (es. iscrizioni chiuse) */
+  avviso: string;
 }
 
-const Ctx = createContext<StatoAuth>({ utente: null, caricamento: true });
+const Ctx = createContext<StatoAuth>({ utente: null, caricamento: true, avviso: "" });
+
+export const AVVISO_CHIUSE =
+  "Le iscrizioni sono chiuse per ora: abbiamo raggiunto il numero massimo di utenti. Riprova più avanti.";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [stato, setStato] = useState<StatoAuth>({ utente: null, caricamento: true });
-  useEffect(() => onAuthStateChanged(auth, (u) => setStato({ utente: u, caricamento: false })), []);
+  const [stato, setStato] = useState<StatoAuth>({ utente: null, caricamento: true, avviso: "" });
+
+  useEffect(() => {
+    let staccaUso: (() => void) | undefined;
+    const stacca = onAuthStateChanged(auth, async (u) => {
+      staccaUso?.();
+      impostaUso(null);
+      if (!u) {
+        setStato((s) => ({ utente: null, caricamento: false, avviso: s.avviso }));
+        return;
+      }
+      setStato((s) => ({ ...s, caricamento: true }));
+      const esito = await assicuraIscrizione(u.uid);
+      if (esito === "chiuse") {
+        // l'account Firebase è appena stato creato ma non c'è posto: lo togliamo subito
+        await deleteUser(u).catch(() => signOut(auth));
+        setStato({ utente: null, caricamento: false, avviso: AVVISO_CHIUSE });
+        return;
+      }
+      if (esito === "errore") {
+        await signOut(auth);
+        setStato({ utente: null, caricamento: false, avviso: "Non siamo riusciti a completare l'accesso. Riprova tra poco." });
+        return;
+      }
+      getDoc(refLimiti)
+        .then((l) => impostaLimiti(l.exists() ? (l.data() as Limiti) : null))
+        .catch(() => {});
+      staccaUso = onSnapshot(
+        refUtente(u.uid),
+        (s) => impostaUso((s.get("uso") as Uso | undefined) ?? null),
+        () => {},
+      );
+      setStato({ utente: u, caricamento: false, avviso: "" });
+    });
+    return () => {
+      staccaUso?.();
+      stacca();
+    };
+  }, []);
+
   return <Ctx.Provider value={stato}>{children}</Ctx.Provider>;
+}
+
+/** Toglie dal dispositivo la copia locale dei dati (cache di Firestore e valori salvati nel browser), poi ricarica. */
+async function pulisciDispositivo() {
+  try {
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith("pastamadre.") && k !== "pastamadre.tema")
+      .forEach((k) => localStorage.removeItem(k));
+  } catch {
+    /* niente */
+  }
+  try {
+    await terminate(db);
+    await clearIndexedDbPersistence(db);
+  } catch {
+    /* se non si riesce, la ricarica chiude comunque le connessioni */
+  }
+  window.location.replace(`${import.meta.env.BASE_URL}#/accedi`);
+  window.location.reload();
 }
 
 export const useAuth = () => useContext(Ctx);
@@ -73,6 +145,7 @@ export async function recuperaPassword(email: string) {
 
 export async function esci() {
   await signOut(auth);
+  await pulisciDispositivo();
 }
 
 export function usaPassword(u: User) {
@@ -91,6 +164,7 @@ export async function riconferma(u: User, password?: string) {
 export async function eliminaAccount(u: User) {
   await eliminaTuttiIDati(u.uid);
   await deleteUser(u);
+  await pulisciDispositivo();
 }
 
 const MESSAGGI: Record<string, string> = {
@@ -111,6 +185,7 @@ const MESSAGGI: Record<string, string> = {
   "auth/requires-recent-login": "Per sicurezza devi confermare di nuovo la tua identità.",
   "auth/unauthorized-domain": "Questo sito non è autorizzato all'accesso. Avvisa chi lo gestisce.",
   "auth/operation-not-allowed": "Questo metodo di accesso non è attivo.",
+  "auth/admin-restricted-operation": AVVISO_CHIUSE,
 };
 
 export function messaggioErrore(e: unknown): string {

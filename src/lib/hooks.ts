@@ -90,7 +90,7 @@ export function useImpostazioni(uid: string) {
 
 // ------------------------------------------------------------------ giornata (salvataggio automatico)
 
-const RITARDO_SALVATAGGIO = 700;
+const RITARDO_SALVATAGGIO = 1200;
 
 export function useGiornata(uid: string, data: string, imp: Impostazioni, impPronte: boolean, creaSeManca: boolean) {
   const [giornata, setGiornata] = useState<Giornata | null>(null);
