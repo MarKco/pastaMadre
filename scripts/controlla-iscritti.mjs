@@ -95,7 +95,10 @@ if (!issue) {
   console.log(`creata la issue #${issue.number}`);
   prima = { n: iscritti, chiuse: chiuseOra };
 } else {
-  const commenti = await github(`/issues/${issue.number}/comments?per_page=100&sort=created&direction=desc`);
+  // L'API dei commenti li dà SEMPRE dal più vecchio (sort/direction non esistono): si legge l'ultima pagina
+  // e si parte dal commento più recente.
+  const pagina = Math.max(1, Math.ceil(issue.comments / 100));
+  const commenti = (await github(`/issues/${issue.number}/comments?per_page=100&page=${pagina}`)).reverse();
   for (const testo of [...commenti.map((c) => c.body), issue.body]) {
     const m = SEGNO.exec(testo ?? "");
     if (m) {
